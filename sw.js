@@ -1,8 +1,8 @@
 /* 走场填表工具 - 离线缓存
    策略：主文件 index.html 走「网络优先」（保证更新能到手，断网回退缓存）；
         图标/manifest 走「缓存优先」（体积小、几乎不变）。 */
-var CACHE = 'zcform-v14';
-var SHELL = ['./index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
+var CACHE = 'zcform-v18';
+var SHELL = ['./index.html', './走场填表工具操作手册.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', function (e) {
   self.skipWaiting();
@@ -35,7 +35,8 @@ self.addEventListener('fetch', function (e) {
       fetch(req).then(function (resp) {
         if (resp && resp.ok) {
           var copy = resp.clone();
-          var key = new URL('./index.html', self.location).href;
+          var isIndex = /\/(index\.html)?$/.test(url.pathname);
+          var key = isIndex ? new URL('./index.html', self.location).href : new Request(req.url);
           caches.open(CACHE).then(function (c) { c.put(key, copy); }).catch(function () {});
         }
         return resp;
