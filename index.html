@@ -1088,6 +1088,23 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       background: rgba(0,0,0,0.5);
       z-index: 99;
     }
+
+    /* Plan date required: export-blocking modal */
+    .pdm-mask{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:1000;display:none;align-items:center;justify-content:center;padding:20px}
+    .pdm-mask.show{display:flex}
+    .pdm-box{background:#fff;border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.22);width:min(440px,100%);overflow:hidden}
+    .pdm-head{padding:18px 22px 12px;font-size:17px;font-weight:800;color:#c0392b;display:flex;align-items:center;gap:9px}
+    .pdm-body{padding:0 22px 18px;font-size:14px;line-height:1.8;color:#2C3E50}
+    .pdm-body .pdm-lead{font-weight:700;color:#c0392b;margin-bottom:6px}
+    .pdm-foot{display:flex;justify-content:flex-end;gap:10px;padding:14px 22px 20px;border-top:1px solid #EEF1F4}
+    .pdm-btn{border:1px solid #D9E0E6;background:#fff;color:#2C3E50;border-radius:8px;padding:8px 18px;font-size:13px;cursor:pointer}
+    .pdm-btn.primary{background:#27AE60;border-color:#27AE60;color:#fff;font-weight:700}
+    .pdm-choice{text-align:left;padding:11px 14px;line-height:1.55;font-size:14px;width:100%}
+    .pdm-choice:hover{background:#F3FAF6;border-color:#27AE60}
+    .pdm-choice small{display:block;color:#6B7280;font-size:12px;margin-top:2px}
+    .plan-item.plan-need-date{box-shadow:0 0 0 2px rgba(255,77,79,.35)}
+    input.plan-need-date{border-color:#ff4d4f!important;background:#FFF5F5!important}
+    .card.plan-need-date{box-shadow:0 0 0 3px rgba(255,77,79,.45)}
   </style>
 <link rel="manifest" href="./manifest.webmanifest" />
 <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
@@ -1123,8 +1140,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   <!-- 左侧表单 -->
   <aside class="form-pane" id="formPane">
 
-    <!-- 卡片 1：基础信息 -->
-    <section class="card" data-card="base">
+    <!-- 卡片 1：基础信息 -->    <section class="card" data-card="base">
       <div class="card-header"><span><span class="badge"></span>① 基础信息</span></div>
       <div class="card-body">
         <div class="form-row">
@@ -1178,25 +1194,24 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     </section>
 
     <!-- 卡片 2：培训（可多条，按项目区分） -->
-    <section class="card" data-card="train">
-      <div class="card-header"><span><span class="badge"></span>② 培训</span></div>
+    <section class="card" data-card="frontline">
+      <div class="card-header"><span><span class="badge"></span>② 一线人员核查</span></div>
       <div class="card-body">
-        <div id="trainEntries"></div>
-        <button type="button" class="add-entry" id="btnTrainAdd">＋ 新增培训</button>
+        <div id="frontlineEntries"></div>
+        <button type="button" class="add-entry" id="btnFrontlineAdd">＋ 新增一线人员核查</button>
       </div>
     </section>
 
-    <!-- 卡片 3：员工心声（可多条，按项目区分） -->
-    <section class="card" data-card="voice">
-      <div class="card-header"><span><span class="badge"></span>③ 员工心声</span></div>
+    <!-- 卡片 7：员工活动（可多条，按项目区分） -->
+    <section class="card" data-card="culture">
+      <div class="card-header"><span><span class="badge"></span>③ 文化检查</span></div>
       <div class="card-body">
-        <div id="voiceEntries"></div>
-        <div id="voiceStats" style="font-size:12px;color:var(--text-light);margin-top:8px;"></div>
-        <button type="button" class="add-entry" id="btnVoiceAdd">＋ 新增员工心声</button>
+        <div id="cultureEntries"></div>
+        <button type="button" class="add-entry" id="btnCultureAdd">＋ 新增文化检查</button>
       </div>
     </section>
 
-    <!-- 卡片 4：休息室检查（可多条，按项目区分；标题开关控制是否有休息室） -->
+    <!-- 卡片 9：风险点汇总（血压测量已并入此处的「血压预警」固定分区） -->
     <section class="card" data-card="rest">
       <div class="card-header">
         <span><span class="badge"></span>④ 休息室检查</span>
@@ -1208,54 +1223,27 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     </section>
 
     <!-- 卡片 5：宿舍检查（默认无宿舍，开关打开才展开） -->
-    <section class="card" data-card="dorm">
-      <div class="card-header">
-        <span><span class="badge"></span>⑤ 宿舍检查</span>
-      </div>
-      <div class="card-body" id="dormBody">
-        <div id="dormEntries"></div>
-        <button type="button" class="add-entry" id="btnDormAdd">＋ 新增宿舍检查</button>
-      </div>
-    </section>
-
-    <!-- 卡片 6：一线人员核查（始终显示，可多条） -->
-    <section class="card" data-card="frontline">
-      <div class="card-header"><span><span class="badge"></span>⑥ 一线人员核查</span></div>
+    <section class="card" data-card="train">
+      <div class="card-header"><span><span class="badge"></span>⑤ 培训</span></div>
       <div class="card-body">
-        <div id="frontlineEntries"></div>
-        <button type="button" class="add-entry" id="btnFrontlineAdd">＋ 新增一线人员核查</button>
+        <div id="trainEntries"></div>
+        <button type="button" class="add-entry" id="btnTrainAdd">＋ 新增培训</button>
       </div>
     </section>
 
-    <!-- 卡片 7：员工活动（可多条，按项目区分） -->
-    <section class="card" data-card="act">
-      <div class="card-header">
-        <span><span class="badge"></span>⑦ 员工活动</span>
-        <div class="switch-row" style="padding:0;">
-          <label class="switch">
-            <input type="checkbox" id="actEnabled" />
-            <span class="slider"></span>
-          </label>
-        </div>
-      </div>
-      <div class="card-body" id="actBody" style="display:none;">
-        <div id="actEntries"></div>
-        <button type="button" class="add-entry" id="btnActAdd">＋ 新增员工活动</button>
-      </div>
-    </section>
-
-    <!-- 卡片 8：文化检查（可多条，按项目区分） -->
-    <section class="card" data-card="culture">
-      <div class="card-header"><span><span class="badge"></span>⑧ 文化检查</span></div>
+    <!-- 卡片 3：员工心声（可多条，按项目区分） -->
+    <section class="card" data-card="voice">
+      <div class="card-header"><span><span class="badge"></span>⑥ 员工心声</span></div>
       <div class="card-body">
-        <div id="cultureEntries"></div>
-        <button type="button" class="add-entry" id="btnCultureAdd">＋ 新增文化检查</button>
+        <div id="voiceEntries"></div>
+        <div id="voiceStats" style="font-size:12px;color:var(--text-light);margin-top:8px;"></div>
+        <button type="button" class="add-entry" id="btnVoiceAdd">＋ 新增员工心声</button>
       </div>
     </section>
 
-    <!-- 卡片 9：风险点汇总（血压测量已并入此处的「血压预警」固定分区） -->
+    <!-- 卡片 4：休息室检查（可多条，按项目区分；标题开关控制是否有休息室） -->
     <section class="card" data-card="risk">
-      <div class="card-header"><span><span class="badge"></span>⑨ 风险点汇总</span></div>
+      <div class="card-header"><span><span class="badge"></span>⑦ 风险点汇总</span></div>
       <div class="card-body">
         <div class="risk-fixed">
           <div class="risk-fixed-t">
@@ -1288,9 +1276,26 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     </section>
 
     <!-- 卡片 8：其他（开关控制，可多条，每条含主题 / 内容 / 照片） -->
+    <section class="card" data-card="act">
+      <div class="card-header">
+        <span><span class="badge"></span>⑧ 员工活动</span>
+        <div class="switch-row" style="padding:0;">
+          <label class="switch">
+            <input type="checkbox" id="actEnabled" />
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+      <div class="card-body" id="actBody" style="display:none;">
+        <div id="actEntries"></div>
+        <button type="button" class="add-entry" id="btnActAdd">＋ 新增员工活动</button>
+      </div>
+    </section>
+
+    <!-- 卡片 8：文化检查（可多条，按项目区分） -->
     <section class="card" data-card="other">
       <div class="card-header">
-        <span><span class="badge"></span>⑧ 其他</span>
+        <span><span class="badge"></span>⑨ 其他</span>
         <div class="switch-row" style="padding:0;">
           <label class="switch" title="有额外事项需要记录时打开">
             <input type="checkbox" id="otherEnabled" />
@@ -1305,9 +1310,20 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     </section>
 
     <!-- 卡片 9：次月走场计划（开关控制，打开后显示 4 条待填计划） -->
+    <section class="card" data-card="dorm">
+      <div class="card-header">
+        <span><span class="badge"></span>⑩ 宿舍检查</span>
+      </div>
+      <div class="card-body" id="dormBody">
+        <div id="dormEntries"></div>
+        <button type="button" class="add-entry" id="btnDormAdd">＋ 新增宿舍检查</button>
+      </div>
+    </section>
+
+    <!-- 卡片 6：一线人员核查（始终显示，可多条） -->
     <section class="card" data-card="plan">
       <div class="card-header">
-        <span><span class="badge"></span>⑨ 次月走场计划</span>
+        <span><span class="badge"></span>⑪ 次月走场计划</span>
         <span class="card-tools">
           <button class="btn" id="btnPlanTpl" style="font-size:11px;padding:3px 8px;">📄 模板下载</button>
           <button class="btn" id="btnPlanImport" style="font-size:11px;padding:3px 8px;">📥 导入模板</button>
@@ -1544,10 +1560,18 @@ function cityFromCenter(center) {
   return CITY_OVERRIDE[prefix] || prefix;
 }
 
+// 日期辅助：本地时区的 yyyy-mm-dd（避免 toISOString 的 UTC 时差），offsetDays 负数往前推
+function localDateStr(offsetDays) {
+  const d = new Date();
+  d.setDate(d.getDate() + (offsetDays || 0));
+  const pad = n => String(n).padStart(2, '0');
+  return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+}
+
 // 全局状态
 const State = {
   walkers: [...DEFAULT_WALKERS],
-  baseDate: new Date().toISOString().slice(0, 10),
+  baseDate: localDateStr(-1),
   city: '',            // 城市（中心城市）：杭州万净 / 宁波万净 / 上海万净
   scheduleCenter: '',  // 调度中心（蝶城）
   cityGroup: DEFAULT_CITY_GROUP,
@@ -2111,27 +2135,52 @@ function stripPhotosDeep(node) {
   });
 }
 
+/* 保存草稿时同时下载一份 .json 文件：本机存档只在这台电脑这个浏览器里有效，
+   文件可以发给主管 / 拷到别的电脑，再用「载入草稿 → 选择草稿文件」导回来。
+   文件内容是完整的 State（含照片），不因本机存储受限而缩水。 */
+function downloadDraftFile(json) {
+  const d = new Date();
+  const pad = n => String(n).padStart(2, '0');
+  const stamp = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  try {
+    saveBlob(new Blob([json], { type: 'application/json;charset=utf-8' }), `走场草稿_${stamp}.json`);
+    return true;
+  } catch (e) {
+    toast('⚠️ 草稿文件下载失败：' + (e && e.message ? e.message : e));
+    return false;
+  }
+}
+
 async function saveDraft(opts) {
   const silent = !!(opts && opts.silent);
   const json = JSON.stringify(State);
+  let storedFull = false;
   try {
     await idbPut(STORAGE_KEY, json);
     try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}   // 老草稿留在 localStorage 会一直占着配额
-    if (!silent) toast('✅ 草稿已保存');
-    return true;
+    storedFull = true;
   } catch (err) {
     // 退回 localStorage：只存文字（照片放不下），至少别让整份草稿丢掉
     try {
       const slim = JSON.parse(json);
       stripPhotosDeep(slim);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(slim));
-      if (!silent) toast('⚠️ 草稿已保存，但照片未存入（浏览器存储受限），照片请用「导出走场包」备份');
-      return true;
     } catch (e2) {
-      if (!silent) toast('❌ 保存失败：' + (e2 && e2.message ? e2.message : e2));
+      // 连文字都存不下：本机存档放弃，但草稿文件仍然完整下载
+      if (!silent) {
+        downloadDraftFile(json);
+        toast('⚠️ 本机存档失败，已下载完整草稿文件，请妥善保存');
+      }
       return false;
     }
   }
+  if (!silent) {
+    downloadDraftFile(json);
+    toast(storedFull
+      ? '✅ 草稿已保存，并下载了草稿文件'
+      : '⚠️ 本机只存了文字，含照片的完整版在刚下载的草稿文件里');
+  }
+  return true;
 }
 
 async function readDraftRaw() {
@@ -2150,17 +2199,49 @@ async function readDraftRaw() {
   return raw || null;
 }
 
+/* 载入草稿：按钮先弹选择框（本机存档 / 草稿文件），两种来源最后都走 applyDraftData */
+function showDraftModal() {
+  const mask = document.getElementById('draftModal');
+  if (mask) mask.classList.add('show');
+}
+function closeDraftModal() {
+  const mask = document.getElementById('draftModal');
+  if (mask) mask.classList.remove('show');
+}
+function readDraftFileText(file) {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(String(r.result || ''));
+    r.onerror = () => reject(r.error || new Error('读取文件失败'));
+    r.readAsText(file, 'utf-8');
+  });
+}
+async function applyDraftData(data, from) {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('草稿内容不是有效对象');
+  Object.assign(State, data);
+  normalizeState();
+  renderAll();
+  // 从文件导入后顺手回存一份到本机，换电脑接着填时刷新 / 重开也不丢
+  if (from === 'file') { try { await saveDraft({ silent: true }); } catch (_) {} }
+  toast(from === 'file' ? '✅ 草稿已载入（来自文件，同时存了一份到本机）' : '✅ 草稿已载入（本机存档）');
+}
 async function loadDraft() {
   try {
     const raw = await readDraftRaw();
-    if (!raw) { toast('⚠️ 没有可载入的草稿'); return; }
-    const data = JSON.parse(raw);
-    Object.assign(State, data);
-    normalizeState();
-    renderAll();
-    toast('✅ 草稿已载入');
+    if (!raw) { toast('⚠️ 本机没有草稿，可改用「载入草稿 → 选择草稿文件」'); return; }
+    await applyDraftData(JSON.parse(raw), 'local');
   } catch (e) {
     toast('❌ 载入失败：' + (e && e.message ? e.message : e));
+  }
+}
+async function loadDraftFromFile(file) {
+  if (!file) return;
+  try {
+    const data = JSON.parse(await readDraftFileText(file));
+    closeDraftModal();
+    await applyDraftData(data, 'file');
+  } catch (e) {
+    toast('❌ 草稿文件导入失败：' + (e && e.message ? e.message : e));
   }
 }
 
@@ -2192,7 +2273,7 @@ function freshStateForReset() {
   }
   return {
     walkers: (State.walkers || []).slice(),
-    baseDate: todayStr,
+    baseDate: localDateStr(-1),
     city: State.city || '',
     scheduleCenter: '',            // 调度中心每场重选
     cityGroup: State.cityGroup || DEFAULT_CITY_GROUP,
@@ -3321,7 +3402,9 @@ const LOGO_B64 = "iVBORw0KGgoAAAANSUhEUgAADC0AAAK8CAMAAABGe1SgAAAAk1BMVEVMaXE7Oz
 /* 走场明细：按模块分组、3 列（项目名 / 检查项 / 检查情况），按项目列检查项；没写的项目写状态 */
 function buildCheckDetailHtml(S) {
   const projects = checkProjectList(S);
-  return CHECK_MODS.map(mod => {
+  // 海报「走场明细」三张小表按 一线人员核查→休息室检查→宿舍检查 排列；
+  // 用独立顺序、不改全局 CHECK_MODS —— 导出走场包里汇总 xlsx 的三个 sheet 顺序维持原样
+  return ['frontline', 'rest', 'dorm'].map(mod => {
     const meta = CHECK_META[mod];
     let rows = [];
     projects.forEach(p => {
@@ -3512,6 +3595,12 @@ function buildPosterHtml() {
       });
     }
   }
+
+  // 总结行统一按左侧输入卡片的顺序展示：一线核查→文化检查→休息室→培训→员工心声→血压→员工活动→其他→宿舍
+  // 各模块仍是「有数据才 push」，这里只调整展示次序，行数与文案都不变
+  const SUM_ORDER = ['一线核查', '文化检查', '休息室', '培训', '员工心声', '血压', '员工活动', '其他', '宿舍'];
+  const sumRank = k => { const i = SUM_ORDER.indexOf(k); return i < 0 ? SUM_ORDER.length : i; };
+  modRows.sort((a, b) => sumRank(a.k) - sumRank(b.k));
 
   // 一句话概览
   const riskN = riskItems.length + (bpAbn > 0 ? 1 : 0);
@@ -4923,6 +5012,90 @@ async function exportJpg() {
 }
 
 /* ---------- ZIP 导出 ---------- */
+/* ---------- 次月走场计划：走场时间必填校验 ---------- */
+// 口径：开关打开时，凡选了「调度中心」的计划行都必须填「走场时间」；
+// 且至少要有一条计划填了走场时间，否则视为整个模块没填时间，同样拦截。
+function planDateCheck() {
+  const items = (State.plan && Array.isArray(State.plan.items)) ? State.plan.items : [];
+  const missing = [];
+  let started = 0;
+  items.forEach((p, i) => {
+    if (!p) return;
+    const hasCenter = String(p.dispatchCenter || '').trim();
+    const hasDate = String(p.date || '').trim();
+    if (hasCenter) started++;
+    if (hasCenter && !hasDate) missing.push(i);
+  });
+  return { missing, started, dated: started - missing.length, total: items.length };
+}
+function showPlanDateModal(chk) { showExportBlockModal([], chk); }
+// 三检查模块必填口径：一线人员核查 / 休息室检查 / 宿舍检查各至少一张卡选了「所属项目」；
+// 开关选「有/无」都算填过该项目的卡，不能靠选「无」跳过整个模块
+function checkModsGaps() {
+  const labels = { frontline: '一线人员核查', rest: '休息室检查', dorm: '宿舍检查' };
+  return ['frontline', 'rest', 'dorm']
+    .filter(mod => !((State[mod] && State[mod].entries) || []).some(e => e && String(e.project || '').trim()))
+    .map(mod => ({ mod: mod, label: labels[mod] }));
+}
+function showExportBlockModal(gaps, planChk) {
+  const mask = document.getElementById('planDateModal');
+  const leadEl = document.querySelector('#planDateModal .pdm-lead');
+  const msg = document.getElementById('planDateMsg');
+  if (!mask || !msg) return;
+  const lines = [];
+  (gaps || []).forEach(g => lines.push('「' + g.label + '」还没有填写任何项目的检查情况，请至少给一张项目卡选择所属项目后再导出。'));
+  if (planChk) {
+    lines.push(planChk.missing.length
+      ? '「次月走场计划」已打开，有 ' + planChk.missing.length + ' 条计划已选「调度中心」但没填「走场时间」。'
+      : '「次月走场计划」已打开，但还没有填写任何「走场时间」。');
+  }
+  msg.textContent = lines.join('\n');
+  if (leadEl) leadEl.textContent = (gaps && gaps.length && planChk)
+    ? '需补充检查情况与走场计划走场时间'
+    : (gaps && gaps.length) ? '需填写模块项目检查情况' : '需补充走场计划走场时间';
+  mask.dataset.missing = planChk ? planChk.missing.join(',') : '';
+  mask.dataset.mods = (gaps || []).map(g => g.mod).join(',');
+  mask.classList.add('show');
+}
+function closePlanDateModal() {
+  const mask = document.getElementById('planDateModal');
+  if (mask) mask.classList.remove('show');
+}
+function focusPlanMissingDates() {
+  const mask = document.getElementById('planDateModal');
+  const mods = (mask && mask.dataset.mods ? mask.dataset.mods : '').split(',').filter(Boolean);
+  const idx = (mask && mask.dataset.missing ? mask.dataset.missing.split(',') : [])
+    .filter(s => s !== '').map(Number);
+  closePlanDateModal();
+  document.querySelectorAll('.plan-need-date').forEach(el => el.classList.remove('plan-need-date'));
+  // 缺检查模块：跳到第一张缺的模块卡并高亮
+  if (mods.length) {
+    const card = document.querySelector('.card[data-card="' + mods[0] + '"]');
+    if (card) {
+      try { if (card.scrollIntoView) card.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+      card.classList.add('plan-need-date');
+    }
+  }
+  // 缺走场时间：展开计划卡并逐行高亮
+  if (idx.length || !mods.length) {
+    const card = document.querySelector('.card[data-card="plan"]');
+    if (card) {
+      const body = document.getElementById('planBody');
+      if (body) body.style.display = 'block';
+      try { if (card.scrollIntoView) card.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+    }
+    const ids = idx.length ? idx : ((State.plan && State.plan.items) || []).map((p, i) => i);
+    ids.forEach(i => {
+      const item = document.querySelector('#planList .plan-item[data-pi="' + i + '"]');
+      if (!item) return;
+      item.classList.add('plan-need-date');
+      const inp = item.querySelector('input[data-pf="date"]');
+      if (inp) inp.classList.add('plan-need-date');
+    });
+  }
+  setTimeout(() => document.querySelectorAll('.plan-need-date').forEach(el => el.classList.remove('plan-need-date')), 6000);
+}
+
 async function exportZip() {
   try {
     // 1. 校验必填
@@ -4931,6 +5104,16 @@ async function exportZip() {
     const walkers = State.walkers.filter(Boolean);
     if (walkers.length === 0) { toast('⚠️ 请至少填写一位走场人'); return; }
     if (!State.scheduleCenter) { toast('⚠️ 请填写覆盖调度中心'); return; }
+
+    // 1.1 三检查模块必填：一线人员核查/休息室检查/宿舍检查各至少一张卡选了所属项目
+    // 1.2 次月走场计划：开关打开后「走场时间」必填；两类缺口合并一次弹窗拦截，不生成走场包
+    const chkGaps = checkModsGaps();
+    let planChk = null;
+    if (State.plan && State.plan.enabled) {
+      const pdc = planDateCheck();
+      if (pdc.missing.length || pdc.dated === 0) planChk = pdc;
+    }
+    if (chkGaps.length || planChk) { showExportBlockModal(chkGaps, planChk); return; }
 
     // 项目总表 = 基础信息已选 + 各模块条目里填过的（去重）
     const allProjects = State.projects.slice();
@@ -5324,12 +5507,34 @@ async function exportZip() {
 function bindEvents() {
   // 顶部按钮
   document.getElementById('btnSaveDraft').addEventListener('click', () => saveDraft());
-  document.getElementById('btnLoadDraft').addEventListener('click', loadDraft);
+  // 载入草稿：先弹选择框（本机存档 / 草稿文件），不再直接读本机存档
+  document.getElementById('btnLoadDraft').addEventListener('click', showDraftModal);
+  const dmMask = document.getElementById('draftModal');
+  const dmCancel = document.getElementById('dmCancel');
+  const dmLocal = document.getElementById('dmLocal');
+  const dmFile = document.getElementById('dmFile');
+  const dmInput = document.getElementById('draftFileInput');
+  if (dmCancel) dmCancel.addEventListener('click', closeDraftModal);
+  if (dmMask) dmMask.addEventListener('click', e => { if (e.target === dmMask) closeDraftModal(); });
+  if (dmLocal) dmLocal.addEventListener('click', () => { closeDraftModal(); loadDraft(); });
+  if (dmFile && dmInput) dmFile.addEventListener('click', () => dmInput.click());
+  if (dmInput) dmInput.addEventListener('change', e => {
+    const f = e.target.files && e.target.files[0];
+    if (f) loadDraftFromFile(f);
+    e.target.value = '';
+  });
   document.getElementById('btnClearAll').addEventListener('click', () => { clearAll(); });
   document.getElementById('btnExport').addEventListener('click', exportZip);
 
   // 基础信息
   document.getElementById('baseDate').addEventListener('input', e => { State.baseDate = e.target.value; renderPoster(); });
+  // 点日期输入框任意位置即弹日历（含次月计划每行的走场时间），不用再瞄准右侧小图标
+  document.addEventListener('click', e => {
+    const t = e.target;
+    if (t && t.matches && t.matches('input[type="date"]') && typeof t.showPicker === 'function') {
+      try { t.showPicker(); } catch (err) { /* 非用户手势环境忽略 */ }
+    }
+  });
   document.getElementById('cityGroup').addEventListener('change', e => {
     let v = e.target.value;
     if (v === '__custom__') v = (prompt('请输入城市群名称') || '').trim();
@@ -5477,6 +5682,12 @@ function bindEvents() {
     }
     syncPlanSwitch();
   });
+  // 走场计划时间必填弹窗：关闭 / 去补充（滚动并高亮缺失行） / 点遮罩关闭
+  document.getElementById('pdmClose').addEventListener('click', closePlanDateModal);
+  document.getElementById('pdmGo').addEventListener('click', focusPlanMissingDates);
+  const pdmMask = document.getElementById('planDateModal');
+  if (pdmMask) pdmMask.addEventListener('click', e => { if (e.target === pdmMask) closePlanDateModal(); });
+
   document.getElementById('btnPlanAdd').addEventListener('click', () => {
     // 新行同步上一条计划的城市群 / 城市 / 走场人，连着填同一个人跑多个中心时不用重复选
     const last = State.plan.items[State.plan.items.length - 1];
@@ -5609,6 +5820,39 @@ window.addEventListener('DOMContentLoaded', async () => {
   showEnvNotice();
 });
 </script>
+
+<!-- 次月走场计划：走场时间必填拦截弹窗 -->
+<div class="pdm-mask" id="planDateModal" role="dialog" aria-modal="true">
+  <div class="pdm-box">
+    <div class="pdm-head">⚠️ 无法导出走场包</div>
+    <div class="pdm-body">
+      <div class="pdm-lead">需补充走场计划走场时间</div>
+      <div id="planDateMsg"></div>
+    </div>
+    <div class="pdm-foot">
+      <button type="button" class="pdm-btn" id="pdmClose">关闭</button>
+      <button type="button" class="pdm-btn primary" id="pdmGo">去补充</button>
+    </div>
+  </div>
+</div>
+
+<!-- 载入草稿：先选择来源（本机存档 / 草稿文件） -->
+<div class="pdm-mask" id="draftModal" role="dialog" aria-modal="true">
+  <div class="pdm-box">
+    <div class="pdm-head" style="color:#217346">📂 载入草稿</div>
+    <div class="pdm-body">
+      <div style="margin-bottom:10px">请选择要载入的草稿来源：</div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <button type="button" class="pdm-btn pdm-choice" id="dmLocal">💻 读取本机存档<small>上次在这台电脑上点「保存草稿」的内容；每次打开网页也会自动恢复</small></button>
+        <button type="button" class="pdm-btn pdm-choice" id="dmFile">📄 选择草稿文件<small>导入别人发来的、或自己在另一台电脑下载的 .json 草稿文件</small></button>
+      </div>
+    </div>
+    <div class="pdm-foot">
+      <button type="button" class="pdm-btn" id="dmCancel">取消</button>
+    </div>
+  </div>
+</div>
+<input type="file" id="draftFileInput" accept=".json,application/json" style="display:none">
 <script>
 (function () {
   if (!('serviceWorker' in navigator)) return;

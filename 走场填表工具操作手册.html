@@ -159,38 +159,52 @@
     .hero{ padding:34px 24px; } .hero h1{ font-size:28px; }
     .body{ padding:26px 20px 40px; } .toc ol{ columns:1; }
   }
+
+/* ---------- v1.5 two-column layout ---------- */
+html{scroll-behavior:smooth}
+body{background:#fff}
+.page{max-width:none;margin:0;box-shadow:none}
+.topbar{position:sticky;top:0;z-index:30;background:#1E8E4E;color:#fff;padding:11px 26px;display:flex;align-items:center;gap:12px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.topbar .tb-t{font-size:16px;font-weight:800;letter-spacing:.5px}
+.topbar .tb-v{font-size:12px;padding:2px 9px;border:1px solid rgba(255,255,255,.6);border-radius:20px}
+.topbar .tb-s{font-size:12px;opacity:.9;margin-left:auto}
+.layout{display:flex;align-items:stretch;min-height:calc(100vh - 46px)}
+.sidebar{width:250px;flex:none;background:#F7FAF8;border-right:1px solid var(--line)}
+.sidebar .toc{position:sticky;top:46px;height:calc(100vh - 46px);overflow-y:auto;background:transparent;border-radius:0;padding:22px 14px 40px;margin:0}
+.toc .toc-t{font-size:12px;letter-spacing:2px;color:var(--ink2);margin:0 0 16px;font-weight:700}
+.toc .grp{margin:0 0 18px}
+.toc .grp-t{font-size:11.5px;font-weight:800;color:var(--green-d);letter-spacing:1px;margin:0 0 6px;padding-left:8px}
+.toc ol{list-style:none;margin:0;padding:0;columns:1}
+.toc li{margin:1px 0}
+.toc a{display:block;border:0;border-radius:7px;padding:6px 9px;color:var(--ink);font-size:13.5px;line-height:1.45;text-decoration:none}
+.toc a:hover{background:#EAF7EF;color:var(--green-d)}
+.toc a.active{background:var(--green);color:#fff;font-weight:700}
+.toc a.sub{font-size:12.5px;padding:4px 9px 4px 22px;color:var(--ink2)}
+.toc a.sub.active{background:#D8EFE1;color:var(--green-d);border-left:3px solid var(--green);padding-left:19px}
+.content{flex:1;min-width:0;background:#fff;padding:26px 44px 60px;max-width:1040px;margin:0 auto}
+.content h2,.content .mod{scroll-margin-top:64px}
+.content h2:first-of-type{margin-top:4px}
+@media (max-width:900px){
+  .layout{display:block}
+  .sidebar{width:100%;border-right:0;border-bottom:1px solid var(--line)}
+  .sidebar .toc{position:static;height:auto;max-height:260px;padding:14px}
+  .content{padding:22px 18px 44px}
+  .topbar .tb-s{display:none}
+}
+@media print{
+  .topbar,.sidebar{display:none}
+  .content{padding:0;max-width:none}
+  .layout{display:block}
+  h2{page-break-after:avoid}
+}
 </style>
 </head>
 <body>
 <div class="page">
-
-  <div class="hero">
-    <div class="kicker">万净环卫 · 片区人事</div>
-    <h1>走场填表工具<br>操作手册</h1>
-    <div class="sub">照着一步一步做就行：填好左边表单，右边自动生成海报，最后一键导出，把文件发出去。</div>
-    <div class="meta">
-      <span>适用版本 v1.4</span><span>更新 2026 年 10 月</span><span>阅读约 10 分钟</span>
-    </div>
-  </div>
-
-  <div class="body">
-
-    <div class="toc">
-      <h3>目录</h3>
-      <ol>
-        <li><a href="#s1">这个工具是干什么的</a></li>
-        <li><a href="#s2">第一次打开（3 步）</a></li>
-        <li><a href="#s3">界面认一遍</a></li>
-        <li><a href="#s4">填写顺序（很重要）</a></li>
-        <li><a href="#s5">10 张卡片逐项填写</a></li>
-        <li><a href="#s6">照片：上传、旋转、缩放</a></li>
-        <li><a href="#s7">导出（3 种格式）</a></li>
-        <li><a href="#s8">草稿：保存、清除与丢失</a></li>
-        <li><a href="#s9">分享给别人怎么发</a></li>
-        <li><a href="#s10">常见问题速查</a></li>
-      </ol>
-    </div>
-
+<div class="topbar"><div class="tb-t">走场填表工具 · 操作手册</div><span class="tb-v">v1.7</span><span class="tb-s">左侧目录跳转 · 右侧功能解说与操作指导</span></div>
+<div class="layout">
+  <aside class="sidebar"><nav class="toc" id="toc"><div class="toc-t">目录</div><div class="grp"><div class="grp-t">快速开始</div><ol><li><a href="#s1">一 这个工具是干什么的</a></li><li><a href="#s2">二 第一次打开（3 步）</a></li><li><a href="#s3">三 界面认一遍</a></li><li><a href="#s4">四 填写顺序（很重要，先看这条）</a></li></ol></div><div class="grp"><div class="grp-t">模块与填写</div><ol><li><a href="#s5">五 11 张卡片逐项填写</a></li><li><a class="sub" href="#m1">① 基础信息</a></li><li><a class="sub" href="#m2">② 一线人员核查</a></li><li><a class="sub" href="#m3">③ 文化检查</a></li><li><a class="sub" href="#m4">④ 休息室检查</a></li><li><a class="sub" href="#m5">⑤ 培训</a></li><li><a class="sub" href="#m6">⑥ 员工心声</a></li><li><a class="sub" href="#m7">⑦ 风险点汇总</a></li><li><a class="sub" href="#m8">⑧ 员工活动</a></li><li><a class="sub" href="#m9">⑨ 其他</a></li><li><a class="sub" href="#m10">⑩ 宿舍检查</a></li><li><a class="sub" href="#m11">⑪ 次月走场计划</a></li><li><a href="#s6">六 照片：上传、旋转、缩放</a></li></ol></div><div class="grp"><div class="grp-t">导出与分享</div><ol><li><a href="#s7">七 导出（3 种格式）</a></li><li><a href="#s8">八 草稿：保存、清除与丢失</a></li><li><a href="#s9">九 分享给别人怎么发</a></li></ol></div><div class="grp"><div class="grp-t">速查与必填</div><ol><li><a href="#s10">十 常见问题速查</a></li><li><a href="#s12">十一 按钮速查：每个按钮做什么</a></li><li><a href="#s13">十二 必填项清单：哪些必须填</a></li></ol></div><div class="grp"><div class="grp-t">附录</div><ol><li><a href="#s11">附 和报告工具的关系</a></li></ol></div></nav></aside>
+  <main class="content" id="content">
     <!-- ================= 1 ================= -->
     <h2 id="s1"><span class="num">一</span>这个工具是干什么的</h2>
 
@@ -206,7 +220,7 @@
       </tbody>
     </table>
 
-    <div class="ok"><b>一句话流程：</b>双击打开 → 填左边 ①～⑩ → 检查右边海报 → 点「导出走场包」→ 把 zip 发给人事。</div>
+    <div class="ok"><b>一句话流程：</b>双击打开 → 填左边 ①～⑪ → 检查右边海报 → 点「导出走场包」→ 把 zip 发给人事。</div>
 
     <!-- ================= 2 ================= -->
     <h2 id="s2"><span class="num">二</span>第一次打开（3 步）</h2>
@@ -242,8 +256,8 @@
     <table>
       <thead><tr><th style="width:20%">区域</th><th>作用</th></tr></thead>
       <tbody>
-        <tr><td><b>顶部按钮</b></td><td><b>操作手册</b>（新标签页打开本手册）、载入草稿、保存草稿、<b>🧹 一键清除</b>、<b>导出 HTML</b>、<b>导出 JPG</b>、<b>导出走场包</b>（最右边蓝色那个是主按钮）</td></tr>
-        <tr><td><b>左侧表单</b></td><td>①～⑩ 共 10 张卡片，从上往下填，这是你唯一需要操作的地方</td></tr>
+        <tr><td><b>顶部按钮</b></td><td><b>操作手册</b>（新标签页打开本手册）、载入草稿（可选本机存档 / 草稿文件）、保存草稿（同时下载 .json 草稿文件）、<b>🧹 一键清除</b>、<b>导出 HTML</b>、<b>导出 JPG</b>、<b>导出走场包</b>（最右边蓝色那个是主按钮）</td></tr>
+        <tr><td><b>左侧表单</b></td><td>①～⑪ 共 11 张卡片，从上往下填，这是你唯一需要操作的地方</td></tr>
         <tr><td><b>右侧海报</b></td><td>实时预览，不用手动编辑。海报上的照片可以用鼠标拖动、旋转、缩放</td></tr>
         <tr><td><b>右下角按钮</b></td><td>屏幕较窄（笔记本小屏、平板）时出现「👁 预览海报」，点开看海报，看完点右上角关闭</td></tr>
       </tbody>
@@ -251,29 +265,31 @@
 
     <div class="note"><b>操作手册</b>：点顶部「操作手册」按钮，会在新标签页打开这份手册。手册文件和工具放在同一个文件夹里（分发包、网页版都已附带）；单独拷贝工具时，记得把手册一起带上。</div>
 
+    <div class="note"><b>右侧海报的排列顺序</b>：顶部「总结」区按左侧卡片顺序 一线核查 → 文化检查 → 休息室 → 培训 → 员工心声 → 血压 → 员工活动 → 其他 → 宿舍 逐行列出（没填的模块不显示）；下方「走场明细」三张表固定为 一线人员核查 → 休息室检查 → 宿舍检查。<b>导出走场包里的汇总 Excel 仍按原有 sheet 顺序</b>，不受这两处顺序影响。</div>
+
     <div class="note">海报是固定尺寸 <b>1160×1600</b> 的一页纸。内容特别多时（比如照片几十张），海报会被撑长或挤出页面，所以照片建议适量。</div>
 
     <!-- ================= 4 ================= -->
     <h2 id="s4"><span class="num">四</span>填写顺序（很重要，先看这条）</h2>
 
     <div class="warn">
-      <b>必须先把 ① 基础信息 填完，再去填 ②～⑩。</b><br>
+      <b>必须先把 ① 基础信息 填完，再去填 ②～⑪。</b><br>
       因为后面每张卡片里的「所属项目」下拉框，<b>只列出你在 ① 里选过的项目</b>。① 没选项目，后面就选不到，海报也会缺项目信息。
     </div>
 
     <p>推荐顺序：</p>
     <ol>
       <li><b>① 基础信息</b>：谁去的、哪天、哪个城市群 / 城市 / 调度中心、去了哪几个项目</li>
-      <li><b>②～⑨ 各业务模块</b>：培训、心声、休息室检查、宿舍检查、一线人员核查、活动、文化、风险点</li>
-      <li><b>⑩ 次月计划</b>（这次不填也行）</li>
+      <li><b>②～⑩ 各业务模块</b>：一线人员核查、文化检查、休息室检查、培训、员工心声、员工活动、其他、风险点、宿舍检查</li>
+      <li><b>⑪ 次月计划</b>（这次不填也行）</li>
       <li>看右边海报 → <b>导出走场包</b></li>
     </ol>
 
     <!-- ================= 5 ================= -->
-    <h2 id="s5"><span class="num">五</span>10 张卡片逐项填写</h2>
+    <h2 id="s5"><span class="num">五</span>11 张卡片逐项填写</h2>
 
     <!-- 1 -->
-    <div class="mod">
+    <div class="mod" id="m1">
       <div class="mod-h"><span class="no">①</span>基础信息<span class="opt">必填</span></div>
       <div class="mod-b">
         <dl>
@@ -281,7 +297,7 @@
           <dd>点「＋ 新增走场人」，在输入框里写姓名。多个人就多点几次。右边 <b>×</b> 可以删掉。</dd>
 
           <dt>走场日期</dt>
-          <dd>点日期框选择。这个日期会出现在海报上，也会进到导出文件名里。</dd>
+          <dd>默认自动填<b>前一天</b>的日期；点输入框任意位置即可弹出日历选择，不用瞄准右侧的小图标。这个日期会出现在海报上，也会进到导出文件名里。</dd>
 
           <dt>城市群</dt>
           <dd>下拉选择。内置 8 个：万净深圳 / 广州 / 苏州 / 天津 / 沈阳 / 武汉 / 成都 / 杭州城市群，默认杭州。</dd>
@@ -299,39 +315,36 @@
         <div class="tip">切换了城市或调度中心后，<b>项目会变</b>，已经选好的项目可能被清掉，请回头确认一下。</div>
       </div>
     </div>
-
     <!-- 2 -->
-    <div class="mod">
-      <div class="mod-h"><span class="no">②</span>培训<span class="opt">可多条</span></div>
+    <div class="mod" id="m2">
+      <div class="mod-h"><span class="no">②</span>一线人员核查<span class="opt">按项目多张卡</span></div>
       <div class="mod-b">
-        <p><b>一条 = 一个项目的一次培训。</b>去了 3 个项目做了 3 场培训，就点 3 次「＋ 新增培训」。</p>
+        <p>这张卡片<b>没有开关，始终显示</b>。一张卡 = 一个项目的核查，每张固定 4 个检查项，默认合格，不合格要写原因：</p>
+        <ul>
+          <li>BI 规范</li>
+          <li>在岗人数与排班表一致</li>
+          <li>行为规范</li>
+          <li>考勤机设备正常可用</li>
+        </ul>
         <dl>
-          <dt>所属项目</dt><dd>选这次培训是哪个项目的（选项来自 ①）。</dd>
-          <dt>培训对象</dt><dd>自由填，例：管理层、一线员工、新员工。</dd>
-          <dt>培训内容</dt><dd>这次培训讲了什么。</dd>
-          <dt>参训人数</dt><dd>只填数字，例：12。不要写「12人」。</dd>
-          <dt>培训照片</dt><dd>点虚线框上传，可多张（见第六节）。</dd>
+          <dt>所属项目 / 检查项 / ＋ 新增检查项 / 其他事项 / 照片</dt><dd>与「④ 休息室检查」相同，也能自己新增检查项。</dd>
         </dl>
+        <div class="tip">这一模块<b>没填的项目不列</b>：汇总和走场明细里只出现填过内容的那几个项目。</div>
       </div>
     </div>
-
     <!-- 3 -->
-    <div class="mod">
-      <div class="mod-h"><span class="no">③</span>员工心声<span class="opt">可多条</span></div>
+    <div class="mod" id="m3">
+      <div class="mod-h"><span class="no">③</span>文化检查<span class="opt">可多条</span></div>
       <div class="mod-b">
         <dl>
           <dt>所属项目</dt><dd>同上。</dd>
-          <dt>收集内容</dt><dd><b>一行写一条心声</b>，按回车换行。例：<br>
-            <code>员工A：希望增加休息时间</code><br><code>员工B：建议增加培训机会</code><br>
-            写成一大段话，条数就会统计错。</dd>
-          <dt>员工心声照片</dt><dd>座谈、记录本的照片。</dd>
+          <dt>抖音、视频号是否均已关注</dt><dd>用滑动开关选，拨到「未关注」（红色）时，下面会出现「未关注人员」，填姓名（多人用顿号隔开）。</dd>
+          <dt>一周一例抽查结果</dt><dd>用滑动开关选，拨到「不合格」（红色）时，填不合格原因。</dd>
         </dl>
-        <div class="tip">卡片下方会实时显示「共 N 条心声」，出现「⚠️ N 条重复」就说明有两人以上说了同样的话，导出前顺手清一下。</div>
       </div>
     </div>
-
     <!-- 4 -->
-    <div class="mod">
+    <div class="mod" id="m4">
       <div class="mod-h"><span class="no">④</span>休息室检查<span class="opt">按项目多张卡 · 每卡有开关</span></div>
       <div class="mod-b">
         <div class="warn">「有没有休息室」<b>按项目判断，开关在每张项目卡里</b>（模块标题上没有总开关）。新建卡片默认<b>有休息室</b>；某个项目没有休息室，把那张卡的开关关掉，海报汇总和走场明细里都会写「XX项目 无休息室」。</div>
@@ -353,73 +366,37 @@
         <div class="tip">海报汇总每模块一行、<b>逐项目</b>写结论，例：<b>宁波潮悦南塘 合格 3 项，不合格 1 项（室内卫生整洁、无异味：xxx）；金色水岸 无休息室</b>，不合格部分红字显示；只走一个项目也带项目名。所有检查项（含新增项、合格项、其他事项）在「走场明细」区按项目列成 3 列表格（项目名 / 检查项 / 检查情况），内容居中，不合格红字带原因。</div>
       </div>
     </div>
-
     <!-- 5 -->
-    <div class="mod">
-      <div class="mod-h"><span class="no">⑤</span>宿舍检查<span class="opt">按项目多张卡 · 每卡有开关</span></div>
+    <div class="mod" id="m5">
+      <div class="mod-h"><span class="no">⑤</span>培训<span class="opt">可多条</span></div>
       <div class="mod-b">
-        <div class="warn">开关同样在<b>每张项目卡里</b>，而且<b>默认「无宿舍」</b>——没查宿舍就不用管，海报里会写「XX项目 无宿舍」；查了宿舍，把对应项目卡的开关打开再填。</div>
-        <p>打开开关后每张卡固定 4 个检查项，默认全部合格：</p>
-        <ul>
-          <li>宿舍卫生整洁、物品摆放有序</li>
-          <li>用电安全、无违规电器</li>
-          <li>消防安全、疏散通道畅通</li>
-          <li>文化标识张贴规范、齐全</li>
-        </ul>
+        <p><b>一条 = 一个项目的一次培训。</b>去了 3 个项目做了 3 场培训，就点 3 次「＋ 新增培训」。</p>
         <dl>
-          <dt>所属项目 / 检查项 / ＋ 新增检查项 / 其他事项 / 宿舍照片</dt><dd>与「④ 休息室检查」完全相同：不合格要写原因，能自己新增检查项、填其他事项、传照片，也能删掉新增的检查项。</dd>
+          <dt>所属项目</dt><dd>选这次培训是哪个项目的（选项来自 ①）。</dd>
+          <dt>培训对象</dt><dd>自由填，例：管理层、一线员工、新员工。</dd>
+          <dt>培训内容</dt><dd>这次培训讲了什么。</dd>
+          <dt>参训人数</dt><dd>只填数字，例：12。不要写「12人」。</dd>
+          <dt>培训照片</dt><dd>点虚线框上传，可多张（见第六节）。</dd>
         </dl>
-        <div class="tip">基础信息里选了项目但没在这里建卡片、或卡片开关关着，汇总里都会写「XX项目 无宿舍」，<b>不计入合格 / 不合格项数</b>。</div>
       </div>
     </div>
-
     <!-- 6 -->
-    <div class="mod">
-      <div class="mod-h"><span class="no">⑥</span>一线人员核查<span class="opt">按项目多张卡</span></div>
-      <div class="mod-b">
-        <p>这张卡片<b>没有开关，始终显示</b>。一张卡 = 一个项目的核查，每张固定 4 个检查项，默认合格，不合格要写原因：</p>
-        <ul>
-          <li>BI 规范</li>
-          <li>在岗人数与排班表一致</li>
-          <li>行为规范</li>
-          <li>考勤机设备正常可用</li>
-        </ul>
-        <dl>
-          <dt>所属项目 / 检查项 / ＋ 新增检查项 / 其他事项 / 照片</dt><dd>与「④ 休息室检查」相同，也能自己新增检查项。</dd>
-        </dl>
-        <div class="tip">这一模块<b>没填的项目不列</b>：汇总和走场明细里只出现填过内容的那几个项目。</div>
-      </div>
-    </div>
-
-    <!-- 5 -->
-    <div class="mod">
-      <div class="mod-h"><span class="no">⑦</span>员工活动<span class="opt">有开关</span></div>
-      <div class="mod-b">
-        <div class="warn">这张卡片右上角有个<b>开关</b>。这次没有搞活动，就让它保持<b>关闭</b>，海报里不会出现员工活动板块；搞了活动再打开。</div>
-        <dl>
-          <dt>所属项目 / 活动主题</dt><dd>例：中秋员工茶话会。</dd>
-          <dt>覆盖人数</dt><dd>只填数字。</dd>
-          <dt>活动综述</dt><dd>活动内容、效果、员工反馈。</dd>
-          <dt>活动照片</dt><dd>可多张。</dd>
-        </dl>
-      </div>
-    </div>
-
-    <!-- 6 -->
-    <div class="mod">
-      <div class="mod-h"><span class="no">⑧</span>文化检查<span class="opt">可多条</span></div>
+    <div class="mod" id="m6">
+      <div class="mod-h"><span class="no">⑥</span>员工心声<span class="opt">可多条</span></div>
       <div class="mod-b">
         <dl>
           <dt>所属项目</dt><dd>同上。</dd>
-          <dt>抖音、视频号是否均已关注</dt><dd>用滑动开关选，拨到「未关注」（红色）时，下面会出现「未关注人员」，填姓名（多人用顿号隔开）。</dd>
-          <dt>一周一例抽查结果</dt><dd>用滑动开关选，拨到「不合格」（红色）时，填不合格原因。</dd>
+          <dt>收集内容</dt><dd><b>一行写一条心声</b>，按回车换行。例：<br>
+            <code>员工A：希望增加休息时间</code><br><code>员工B：建议增加培训机会</code><br>
+            写成一大段话，条数就会统计错。</dd>
+          <dt>员工心声照片</dt><dd>座谈、记录本的照片。</dd>
         </dl>
+        <div class="tip">卡片下方会实时显示「共 N 条心声」，出现「⚠️ N 条重复」就说明有两人以上说了同样的话，导出前顺手清一下。</div>
       </div>
     </div>
-
     <!-- 7 -->
-    <div class="mod">
-      <div class="mod-h"><span class="no">⑨</span>风险点汇总<span class="opt">含血压预警</span></div>
+    <div class="mod" id="m7">
+      <div class="mod-h"><span class="no">⑦</span>风险点汇总<span class="opt">含血压预警</span></div>
       <div class="mod-b">
         <h4>A. 血压预警（固定区块）</h4>
         <p>点「＋ 新增血压预警」建立一条，<b>一般一个项目一条</b>。</p>
@@ -460,13 +437,56 @@
         </dl>
       </div>
     </div>
-
     <!-- 8 -->
-    <div class="mod">
-      <div class="mod-h"><span class="no">⑩</span>次月走场计划<span class="opt">可留空</span></div>
+    <div class="mod" id="m8">
+      <div class="mod-h"><span class="no">⑧</span>员工活动<span class="opt">有开关</span></div>
+      <div class="mod-b">
+        <div class="warn">这张卡片右上角有个<b>开关</b>。这次没有搞活动，就让它保持<b>关闭</b>，海报里不会出现员工活动板块；搞了活动再打开。</div>
+        <dl>
+          <dt>所属项目 / 活动主题</dt><dd>例：中秋员工茶话会。</dd>
+          <dt>覆盖人数</dt><dd>只填数字。</dd>
+          <dt>活动综述</dt><dd>活动内容、效果、员工反馈。</dd>
+          <dt>活动照片</dt><dd>可多张。</dd>
+        </dl>
+      </div>
+    </div>
+    <!-- 9 -->
+    <div class="mod" id="m9">
+      <div class="mod-h"><span class="no">⑨</span>其他<span class="opt">标题右侧开关 · 可多条</span></div>
+      <div class="mod-b">
+        <p>记录不属于上面各类的额外事项。默认开关关闭，打开后才会进汇总与照片包。</p>
+        <dl>
+          <dt>标题右侧开关</dt><dd>打开才启用本模块；关着时内容不进海报汇总、也不进照片 zip。</dd>
+          <dt>所属项目</dt><dd>选这件事属于哪个项目（选项来自 ①）。</dd>
+          <dt>主题 / 内容</dt><dd>一句话主题 + 具体描述，可点「＋ 新增」记录多条，多余的条右上角 × 删除。</dd>
+          <dt>照片</dt><dd>相关照片，导出时进照片 zip。</dd>
+        </dl>
+      </div>
+    </div>
+    <!-- 10 -->
+    <div class="mod" id="m10">
+      <div class="mod-h"><span class="no">⑩</span>宿舍检查<span class="opt">按项目多张卡 · 每卡有开关</span></div>
+      <div class="mod-b">
+        <div class="warn">开关同样在<b>每张项目卡里</b>，而且<b>默认「无宿舍」</b>——没查宿舍就不用管，海报里会写「XX项目 无宿舍」；查了宿舍，把对应项目卡的开关打开再填。</div>
+        <p>打开开关后每张卡固定 4 个检查项，默认全部合格：</p>
+        <ul>
+          <li>宿舍卫生整洁、物品摆放有序</li>
+          <li>用电安全、无违规电器</li>
+          <li>消防安全、疏散通道畅通</li>
+          <li>文化标识张贴规范、齐全</li>
+        </ul>
+        <dl>
+          <dt>所属项目 / 检查项 / ＋ 新增检查项 / 其他事项 / 宿舍照片</dt><dd>与「④ 休息室检查」完全相同：不合格要写原因，能自己新增检查项、填其他事项、传照片，也能删掉新增的检查项。</dd>
+        </dl>
+        <div class="tip">基础信息里选了项目但没在这里建卡片、或卡片开关关着，汇总里都会写「XX项目 无宿舍」，<b>不计入合格 / 不合格项数</b>。</div>
+      </div>
+    </div>
+    <!-- 11 -->
+    <div class="mod" id="m11">
+      <div class="mod-h"><span class="no">⑪</span>次月走场计划<span class="opt">开关打开时走场时间必填</span></div>
       <div class="mod-b">
         <p>点「＋ 添加计划」，一行一条：<b>城市群 / 城市</b>（新增行自动带出基础信息或<b>上一条计划</b>的城市群 / 城市 / 走场人，可按行改，调度中心候选跟着城市变）/ 调度中心 / 项目（可多选）/ 走场人 / 走场时间。要加多条就多点几次。</p>
-        <div class="tip">计划条目多时用「📄 模板下载」拿 Excel（列：城市群 / 城市 / 调度中心 / 项目 / 走场时间 / 走场人），填好后「📥 导入模板」。</div>
+        <div class="tip">计划条目多时用「📄 模板下载」拿 Excel（列：城市群 / 城市 / 调度中心 / 项目 / 走场时间 / 走场人），填好后「📥 导入模板」。走场时间一栏，点输入框任意位置即可弹出日历。</div>
       </div>
     </div>
 
@@ -538,7 +558,7 @@
         <tr><td><code>…走场报告.png</code></td><td>海报图片</td></tr>
         <tr><td><code>…走场报告.html</code></td><td>海报网页</td></tr>
         <tr><td><code>走场包汇总.xlsx</code></td><td>各模块明细表（基础信息、培训、心声、休息室检查、宿舍检查、一线人员核查、活动、文化、血压、风险点）；三个检查表一行 = 一个项目 × 一个检查项，自己新增的检查项也逐行列出，列为：日期 / 走场人 / 项目名 / 检查项 / 检查情况 / 不合格原因 / 照片数 / 有无状态（按项目写「有休息室 / 无休息室」等）</td></tr>
-        <tr><td><code>次月走场计划.xlsx</code></td><td>⑧ 里填的计划</td></tr>
+        <tr><td><code>次月走场计划.xlsx</code></td><td>⑪ 次月走场计划里填的计划（开关打开、且每条选了调度中心的计划都填了走场时间，才会导出）</td></tr>
         <tr><td><code>走场照片汇总/</code></td><td>按模块分好文件夹的照片：培训、员工心声、休息室检查、宿舍检查（卡片开关打开才有）、一线人员核查、员工活动、血压测量、风险点；检查类模块只导出开关打开且填了内容的卡片</td></tr>
       </tbody>
     </table>
@@ -546,15 +566,16 @@
     <h3>导出前检查清单</h3>
     <ul class="check">
       <li><b>走场人</b>至少填了 1 位，<b>调度中心</b>已选（这两项没填，点导出会直接提示，不会出文件）</li>
+      <li><b>⑪ 次月走场计划</b>开关打开时，每条选了调度中心的计划都要填「<b>走场时间</b>」；没填会弹窗拦住导出</li>
       <li>走场<b>日期</b>对不对（决定文件名和海报日期）</li>
       <li>每个填了内容的模块，都选了「<b>所属项目</b>」</li>
       <li>血压那栏「<b>应测人数 / 实测人数</b>」没填反，没测到的人都在「<b>未测人员明细</b>」里登记了</li>
       <li>右边海报从头到尾看一遍：文字有没有错、照片方向对不对、有没有空的板块</li>
-      <li>电脑<b>连着网</b></li>
+      <li>用的是<b>网页版</b>（<code>index.html</code>）时保持联网；<b>离线单文件版</b>不用联网</li>
       <li>点完导出<b>等几秒</b>，看到右下角弹出「✅ 走场包已导出」再动；照片多时可能要 10～30 秒，期间别关页面</li>
     </ul>
 
-    <div class="warn"><b>导出没反应 / 提示某函数未定义？</b>基本是没联网，或公司网络把插件的下载地址拦了。换网络（手机热点最稳）再试一次。</div>
+    <div class="warn"><b>导出被弹窗拦住？</b>提示「需补充走场计划走场时间」时，点「<b>去补充</b>」会自动跳到次月走场计划并高亮缺时间的行，补好时间再点导出即可。<br><b>导出没反应 / 提示某函数未定义？</b>网页版基本是没联网或插件下载地址被拦，换网络（手机热点最稳）再试；离线单文件版不用联网。</div>
 
     <!-- ================= 8 ================= -->
     <h2 id="s8"><span class="num">八</span>草稿：保存、清除与丢失</h2>
@@ -562,18 +583,19 @@
     <table>
       <thead><tr><th style="width:24%">操作</th><th>说明</th></tr></thead>
       <tbody>
-        <tr><td><b>保存草稿</b></td><td>把当前填的所有内容（含照片）存到<b>这台电脑的这个浏览器</b>里。<b>工具不会自动保存，请手动点一次</b></td></tr>
-        <tr><td><b>载入草稿</b></td><td>把保存过的内容读回来。下次打开时会<b>自动载入你上次保存的那一份</b>，一般不用点</td></tr>
+        <tr><td><b>保存草稿</b></td><td>做两件事：① 把当前填的所有内容（含照片）存到<b>这台电脑的这个浏览器</b>里；② 同时<b>下载一个 .json 草稿文件</b>（文件名带日期，如 <code>走场草稿_2026-12-07.json</code>），文件里含照片，是完整的一份。<b>工具不会自动保存，请手动点一次</b></td></tr>
+        <tr><td><b>载入草稿</b></td><td>点一下会弹窗让你选来源：<b>「💻 读取本机存档」</b>＝读这台电脑上次保存的那份；<b>「📄 选择草稿文件」</b>＝选中别人发来的、或自己在另一台电脑下载的 .json 文件导入。从文件导入后会<b>顺手在本机也存一份</b>，之后再打开就不丢</td></tr>
+        <tr><td>打开网页时</td><td>会<b>自动把本机存档读回来</b>，一般不用点「载入草稿」；这个按钮主要用于「刚改乱了，退回上次保存的状态」或「导入别人的草稿文件」</td></tr>
         <tr><td><b>🧹 一键清除</b></td><td>下一次走场不想一条条改时点它：<b>清空</b>调度中心、项目标签、血压 / 培训 / 员工心声 / 休息室检查 / 宿舍检查 / 一线人员核查 / 员工活动 / 文化检查、风险点、次月计划，<b>连照片和已存草稿一起删掉</b>；<b>保留</b>城市、城市群、走场人，日期改成今天。<br>清完后<b>每个模块仍留一个空白填写框</b>，直接填即可，不用再点「新增」。点完会弹窗确认一次，确认后<b>不可撤销</b></td></tr>
       </tbody>
     </table>
 
     <div class="warn">
-      <b>草稿只在本机，不会跟着文件走。</b>换电脑、换浏览器、清理浏览器数据、用无痕模式，草稿都会没有。<br>
-      所以：<b>关掉页面前点一次「保存草稿」，填完立刻导出走场包——那才是最终成果。</b>
+      <b>本机存档只在这台电脑、这个浏览器里有效。</b>换电脑、换浏览器、清理浏览器数据、用无痕模式，<b>本机存档</b>都会没有——但<b>下载的那个 .json 草稿文件不受影响</b>，拷过去用「载入草稿 → 选择草稿文件」就能接着填。<br>
+      所以：<b>关掉页面前点一次「保存草稿」并留好下载的草稿文件，填完立刻导出走场包——那才是交给人事的最终成果。</b>
     </div>
 
-    <div class="note">目前没有「把走场包导回工具继续编辑」的功能。要改内容，就在还留着数据的浏览器里改完重新导出；数据没了只能重填。</div>
+    <div class="note"><b>草稿文件可以导回继续编辑，走场包不行。</b>导出的 <code>.zip</code> 走场包是交给人事的成品，不能导回工具；要继续填或改内容，用「保存草稿」下载的 <code>.json</code> 文件，或在本机存档还在的浏览器里直接改完重新导出。</div>
 
     <!-- ================= 9 ================= -->
     <h2 id="s9"><span class="num">九</span>分享给别人怎么发</h2>
@@ -586,11 +608,15 @@
     <p>右键文件夹 →「发送到」→「压缩(zipped)文件夹」，把 zip 发过去。对方解压后双击里面的 html。<br>
     （文件夹里另一个 <code>LOGO.png</code> 只是源文件备份，工具已经内嵌了它，不带也能用。）</p>
 
+    <h3>方式三：把没填完的内容交给别人接着填</h3>
+    <p>点「保存草稿」会下载一个 <code>走场草稿_日期.json</code> 文件，把它发给对方；对方用同一个工具点「载入草稿」→「📄 选择草稿文件」选中它，填写内容（含照片）就原样带过去了。</p>
+    <div class="ok">只发工具 HTML 是<b>不带填写内容</b>的；草稿要单独发这个 .json 文件。</div>
+
     <h3>发之前提醒对方 3 句</h3>
     <ol>
       <li><b>先把文件存到电脑，再从文件夹里双击打开。</b>不要在微信里直接点开——内置浏览器会拦住导出。</li>
       <li><b>第一次用请联网</b>，看到左侧表单 + 右侧海报就说明加载好了。</li>
-      <li>填的数据只存在<b>他自己电脑的浏览器</b>里，不会上传到任何服务器；几个人同时用同一个文件，各填各的，互不影响。</li>
+      <li>填的数据默认只存在<b>他自己电脑的浏览器</b>里，不会上传到任何服务器；几个人同时用同一个文件，各填各的，互不影响。要交给别人接着填，就发「保存草稿」下载的 .json 草稿文件。</li>
     </ol>
 
     <h3>对方是电脑小白，还可以这样</h3>
@@ -608,7 +634,7 @@
       <tbody>
         <tr><td>双击后是一堆代码</td><td>被记事本打开了。右键 →「打开方式」→ Chrome / Edge。</td></tr>
         <tr><td>页面白屏 / 按钮没反应</td><td>换 Chrome 或 Edge；确认文件是完整的（没被截断）。</td></tr>
-        <tr><td>点导出没反应，或提示 <code>xxx is not defined</code></td><td>没联网，或插件被网络拦截。连手机热点重试。</td></tr>
+        <tr><td>点导出没反应，或提示 <code>xxx is not defined</code></td><td>网页版没联网或插件被拦截，连手机热点重试；离线单文件版不会出现这个问题。</td></tr>
         <tr><td>项目下拉是空的</td><td>还没选「调度中心」。先选城市 → 调度中心，项目才出来；实在没有就点「自定义」。</td></tr>
         <tr><td>找不到我的城市 / 蝶城</td><td>内置 3 个城市、48 个蝶城、278 个项目。确实没有的，用「映射关系维护」加，或用「自定义」。</td></tr>
         <tr><td>海报里照片横躺</td><td>手机竖拍的。鼠标移到照片上点 <b>↻</b> 转一下。</td></tr>
@@ -616,9 +642,109 @@
         <tr><td>血压的「正常人数」算得不对</td><td>正常 = 实测人数 − 异常人数。请假/外出的人要在「未测人员明细」里登记，才会从正常里剔掉；<br>
           卡片底部亮黄条说明「应测 − 实测」和未测明细条数对不上，补录即可。</td></tr>
         <tr><td>报告里「血压未测人员明细」表是空的</td><td>这张表只读「未测人员明细」里填了内容的行。姓名或原因至少填一个，否则不算一条。</td></tr>
-        <tr><td>关掉浏览器再打开，内容没了</td><td>换过浏览器 / 清过缓存 / 用了无痕模式。草稿只在本机这个浏览器里。</td></tr>
+        <tr><td>关掉浏览器再打开，内容没了</td><td>换过浏览器 / 清过缓存 / 用了无痕模式。本机存档只在这个浏览器里；用「载入草稿 → 选择草稿文件」把「保存草稿」时下载的 .json 导回来即可。</td></tr>
         <tr><td>导出 JPG 报 <code>tainted</code></td><td>工具内的 logo 被换成了外部图片路径。用原始文件，别替换内部图片。</td></tr>
         <tr><td>导出的 zip 里照片比实际少</td><td>旧版工具重名覆盖的问题，本版已修复（文件名带序号）。请用当前版本重新导出。</td></tr>
+      </tbody>
+    </table>
+
+    <!-- ================= 11 ================= -->
+    <h2 id="s12"><span class="num">十一</span>按钮速查：每个按钮做什么</h2>
+
+    <p>这一章按「按钮在哪个位置」列全，忘了某个按钮是干什么的，回来查这张表就行。</p>
+
+    <h3>1. 顶部按钮区</h3>
+    <table>
+      <thead><tr><th style="width:22%">按钮</th><th style="width:34%">功能</th><th>说明 / 注意</th></tr></thead>
+      <tbody>
+        <tr><td><b>操作手册</b></td><td>在新标签页打开本手册</td><td>手册文件要和工具放在同一个文件夹里，文件名不能改</td></tr>
+        <tr><td><b>载入草稿</b></td><td>弹窗二选一：读本机存档，或选 .json 草稿文件导入</td><td>打开网页会自动读本机存档；要把草稿发给别人 / 换电脑继续填，用下载的 .json 文件</td></tr>
+        <tr><td><b>保存草稿</b></td><td>存到本机浏览器<b>＋同时下载 .json 草稿文件</b></td><td>本机存档换电脑 / 清缓存会丢；下载的 .json 文件可发给主管或拷到别的电脑，重要内容最终仍要导出走场包</td></tr>
+        <tr><td><b>🧹 一键清除</b></td><td>清空全部填写内容</td><td>会二次确认；<b>城市、城市群、走场人保留</b></td></tr>
+        <tr><td><b>🌐 导出 HTML</b></td><td>导出海报网页 <code>.html</code></td><td>双击就能看，排版和图片都在里面</td></tr>
+        <tr><td><b>🖼 导出 JPG</b></td><td>导出海报图片 <code>.jpg</code></td><td>发微信、贴 PPT、打印用</td></tr>
+        <tr><td><b>📦 导出走场包</b> <span style="color:var(--red)">★ 主要用这个</span></td><td>导出 <code>.zip</code> 压缩包交给人事</td><td><b>会先做必填校验</b>：走场人、覆盖调度中心，以及次月走场计划开关打开时的走场时间；没填会提示或弹窗拦住，不会生成半成品文件</td></tr>
+        <tr><td><b>👁 预览海报</b></td><td>右侧海报全屏 / 收起预览</td><td>小屏幕上用来在「填表」和「看海报」之间切换</td></tr>
+      </tbody>
+    </table>
+
+    <h3>2. ① 基础信息里的按钮</h3>
+    <table>
+      <thead><tr><th style="width:26%">按钮</th><th>功能</th></tr></thead>
+      <tbody>
+        <tr><td><b>＋ 新增走场人</b></td><td>加一位走场人，右边的 <b>×</b> 删除；<b>至少留 1 位</b></td></tr>
+        <tr><td><b>＋ 选择项目添加</b></td><td>从当前调度中心下的项目里点选，点一次加一个，已选的变成标签，标签上的 <b>×</b> 移除</td></tr>
+        <tr><td><b>自定义</b></td><td>下拉里找不到的项目，手动输入项目名</td></tr>
+        <tr><td><b>📥 下载当前映射</b> / <b>📄 空白模板</b> / <b>📤 导入映射</b> / <b>↺ 恢复默认</b></td><td>维护「城市 → 调度中心 → 项目」对应关系：导出当前表 / 拿空表 / 导入改好的表 / 还原内置数据。一般不用动</td></tr>
+      </tbody>
+    </table>
+
+    <h3>3. 各模块的「＋ 新增」按钮</h3>
+    <table>
+      <thead><tr><th style="width:34%">按钮</th><th>功能</th></tr></thead>
+      <tbody>
+        <tr><td><b>＋ 新增培训 / 员工心声 / 员工活动 / 文化检查</b></td><td>各新增一条记录（一条 = 一个项目的一件事）。每条都要选「所属项目」</td></tr>
+        <tr><td><b>＋ 新增休息室检查 / 宿舍检查 / 一线人员核查</b></td><td>各新增一张<b>按项目的检查卡</b>：4 个固定检查项 + 合格/不合格滑块 + 其他事项 + 照片</td></tr>
+        <tr><td><b>＋ 新增检查项</b>（每张检查卡内）</td><td>自定义检查项：自己写名称、选合格/不合格、填不合格原因；右边的 <b>×</b> 删除。空名称不计入汇总与导出</td></tr>
+        <tr><td><b>＋ 新增风险点</b></td><td>⑦ 风险点汇总里加一条「项目 / 主题 / 内容 / 照片」</td></tr>
+        <tr><td><b>＋ 新增血压预警</b> / <b>📄 模板下载</b> / <b>📥 导入</b></td><td>血压预警分区：新增一条预警 / 下载血压明细模板 / 把填好的模板导入。分区内还有 <b>+ 添加异常人员</b>、<b>📥 导入本项目</b>、<b>+ 添加未测人员</b></td></tr>
+        <tr><td><b>＋ 新增其他事项</b></td><td>「其他」卡片（开关打开后才显示）里加一条额外记录</td></tr>
+        <tr><td><b>＋ 添加计划</b> / <b>📄 模板下载</b> / <b>📥 导入模板</b></td><td>⑪ 次月走场计划：加一条计划 / 下载计划模板 / 导入填好的模板。开关打开时默认展开 4 条，每条右上 <b>×</b> 删除</td></tr>
+      </tbody>
+    </table>
+
+    <h3>4. 卡片里的小控件</h3>
+    <table>
+      <thead><tr><th style="width:30%">控件</th><th>功能</th></tr></thead>
+      <tbody>
+        <tr><td><b>合格 ⇄ 不合格 滑块</b></td><td>点一下切换当前检查项的结果；绿色 = 合格，红色 = 不合格。全工具的合格/不合格都是这个滑块</td></tr>
+        <tr><td><b>有无开关</b>（休息室 / 宿舍每张卡上）</td><td>控制「该项目有没有休息室 / 宿舍」。关闭时汇总写「XX项目 无休息室 / 无宿舍」，照片也不导出</td></tr>
+        <tr><td><b>模块开关</b>（标题右侧）</td><td>员工活动、其他、次月走场计划：打开才显示内容并计入导出；关闭只隐藏、不清数据</td></tr>
+        <tr><td><b>📷 点击或拖入照片</b></td><td>上传照片；缩略图上的 <b>↻</b> 顺时针旋转 90°、<b>⟲</b> 复位显示区域、<b>×</b> 删除</td></tr>
+        <tr><td><b>×（卡片右上 / 标签右侧）</b></td><td>删除这一条记录或已选的项目</td></tr>
+      </tbody>
+    </table>
+
+    <!-- ================= 12 ================= -->
+    <h2 id="s13"><span class="num">十二</span>必填项清单：哪些必须填</h2>
+
+    <p>只有下面标「<b>必填</b>」的会拦住导出，其余都是建议填或选填。</p>
+
+    <table>
+      <thead><tr><th style="width:28%">项目</th><th style="width:14%">是否必填</th><th>不填会怎样 / 建议</th></tr></thead>
+      <tbody>
+        <tr><td><b>走场人</b>（① 至少 1 位）</td><td><b style="color:var(--red)">必填</b></td><td>点「导出走场包」提示「请至少填写一位走场人」，不生成文件</td></tr>
+        <tr><td><b>覆盖调度中心</b>（①）</td><td><b style="color:var(--red)">必填</b></td><td>提示「请填写覆盖调度中心」，不生成文件；它也决定城市、蝶城与项目下拉</td></tr>
+        <tr><td><b>一线人员核查</b>（②）</td><td><b style="color:var(--red)">必填</b></td><td>至少给一张卡选了「所属项目」，否则弹窗「<b>需填写模块项目检查情况</b>」并<b>阻止导出</b>；点「去补充」跳到该模块并高亮</td></tr>
+        <tr><td><b>休息室检查</b>（④）</td><td><b style="color:var(--red)">必填</b></td><td>同上；项目没有休息室的，卡片开关拨到「无」也算填过，但不能整个模块不建卡</td></tr>
+        <tr><td><b>宿舍检查</b>（⑩）</td><td><b style="color:var(--red)">必填</b></td><td>同上；项目没有宿舍的，卡片开关拨到「无」也算填过</td></tr>
+        <tr><td><b>次月走场计划 → 走场时间</b>（开关打开时）</td><td><b style="color:var(--red)">必填</b></td><td>弹窗「<b>需补充走场计划走场时间</b>」并<b>阻止导出</b>。口径：凡是选了调度中心的计划行，走场时间都必须填；开关打开却一条时间都没填，同样拦截。点弹窗「去补充」会跳到该模块并高亮缺时间的行</td></tr>
+        <tr><td><b>走场日期</b>（①）</td><td>建议填</td><td>不拦导出，但决定海报上的日期、走场包文件名和报告里的走场日期，务必选对。默认自动填<b>前一天</b>；日期框点输入框任意位置即可弹出日历</td></tr>
+        <tr><td><b>所属项目</b>（各模块每条 / 每张卡）</td><td>填了内容就要选</td><td>不选的条目不按项目汇总，报告里会缺；检查类模块按项目逐张卡建</td></tr>
+        <tr><td><b>合格 / 不合格</b>及<b>不合格原因</b></td><td>选填，但强烈建议</td><td>不合格不写原因，汇总和月报里就只有「不合格」三个字，看不出问题</td></tr>
+        <tr><td><b>有无开关</b>（休息室 / 宿舍每卡）</td><td>按需</td><td>项目确实没有休息室 / 宿舍就保持关闭，汇总会写「无休息室 / 无宿舍」</td></tr>
+        <tr><td><b>员工活动 / 其他 / 次月走场计划</b>三个模块</td><td>选填</td><td>这个月没有就保持开关关闭；一旦打开次月走场计划，走场时间就变必填</td></tr>
+        <tr><td><b>照片</b></td><td>选填</td><td>按模块传到对应卡片，传错卡片在月报里会跑到别的分组</td></tr>
+      </tbody>
+    </table>
+
+    <div class="ok"><b>最省事的记法：</b>走场人 + 覆盖调度中心一定要填；一线人员核查、休息室检查、宿舍检查三个模块各至少要有一张选了所属项目的卡；⑪ 次月走场计划的开关，没计划就别打开，打开了就给每条选了调度中心的计划填上走场时间。其余按实际走场情况填，导出前看一眼右边海报即可。</div>
+
+    <h3>5. 模块清单（按界面从上到下）</h3>
+    <table>
+      <thead><tr><th style="width:24%">卡片</th><th style="width:19%">开关</th><th>作用</th></tr></thead>
+      <tbody>
+        <tr><td><b>① 基础信息</b></td><td>无</td><td>走场人、走场日期（默认前一天）、城市群、城市、覆盖调度中心、项目；<b>决定后面所有下拉的选项</b>，一定先填</td></tr>
+        <tr><td><b>② 一线人员核查</b></td><td>无</td><td>逐项目核查 BI 规范、在岗人数与排班、行为规范、考勤机；<b style="color:var(--red)">导出必填</b>（至少一张卡选项目）</td></tr>
+        <tr><td><b>③ 文化检查</b></td><td>无</td><td>记录文化关注是否落实、一周一例等执行情况</td></tr>
+        <tr><td><b>④ 休息室检查</b></td><td>每张卡有「有无」开关</td><td>逐项目 4 项固定检查 + 自定义检查项 + 其他事项 + 照片；默认「有休息室」；<b style="color:var(--red)">导出必填</b></td></tr>
+        <tr><td><b>⑤ 培训</b></td><td>无</td><td>按项目记录培训对象、内容、参训人数</td></tr>
+        <tr><td><b>⑥ 员工心声</b></td><td>无</td><td>按项目记录员工反馈与诉求</td></tr>
+        <tr><td><b>⑦ 风险点汇总</b></td><td>无</td><td>固定「血压预警」分区（含模板导入、异常/未测人员）+ 手动新增的风险点</td></tr>
+        <tr><td><b>⑧ 员工活动</b></td><td>标题右侧开关</td><td>记录本月员工活动；关着就不进汇总与照片包</td></tr>
+        <tr><td><b>⑨ 其他</b></td><td>标题右侧开关</td><td>记录不属于上面各类的额外事项：主题 / 内容 / 照片，可多条</td></tr>
+        <tr><td><b>⑩ 宿舍检查</b></td><td>每张卡有「有无」开关</td><td>与休息室同结构，默认「无宿舍」，项目确实有宿舍再打开；<b style="color:var(--red)">导出必填</b></td></tr>
+        <tr><td><b>⑪ 次月走场计划</b></td><td>标题右侧开关</td><td>排下个月的走场：城市群 / 城市 / 调度中心 / 项目 / 走场人 / <b>走场时间</b>；开关打开时走场时间必填，导出前会被校验</td></tr>
       </tbody>
     </table>
 
@@ -632,11 +758,32 @@
     </ol>
 
     <div class="foot">
-      走场填表工具 · 操作手册 v1.4 ｜ 万净环卫 片区人事<br>
+      走场填表工具 · 操作手册 v1.7 ｜ 万净环卫 片区人事<br>
       工具文件：走场填表工具.html（单文件，双击即用）｜ 建议浏览器：Chrome / Edge
     </div>
 
-  </div>
+  </main>
 </div>
+</div>
+
+<script>
+(function(){
+  var links=[].slice.call(document.querySelectorAll('.toc a[href^="#"]'));
+  var targets=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+  function mark(){
+    var y=window.scrollY||window.pageYOffset||0,cur=0;
+    for(var i=0;i<targets.length;i++){
+      var t=targets[i]; if(!t) continue;
+      if(t.getBoundingClientRect().top+y<=y+110) cur=i;
+    }
+    links.forEach(function(a,i){ if(i===cur) a.classList.add('active'); else a.classList.remove('active'); });
+  }
+  window.addEventListener('scroll',mark,{passive:true});
+  window.addEventListener('resize',mark);
+  links.forEach(function(a){a.addEventListener('click',function(){setTimeout(mark,80);});});
+  mark();
+})();
+</script>
+
 </body>
 </html>
