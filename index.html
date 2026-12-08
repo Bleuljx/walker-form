@@ -1247,9 +1247,18 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     </section>
 
     <!-- 卡片 9：风险点汇总（血压测量已并入此处的「血压预警」固定分区） -->
-    <section class="card" data-card="rest">
+        <!-- 卡片 3：文化检查（独立模块，项目多选） -->
+    <section class="card" data-card="culture">
+      <div class="card-header"><span><span class="badge"></span>③ 文化检查</span></div>
+      <div class="card-body">
+        <div id="cultureEntries"></div>
+        <button type="button" class="add-entry" id="btnCultureAdd">＋ 新增文化检查</button>
+      </div>
+    </section>
+
+<section class="card" data-card="rest">
       <div class="card-header">
-        <span><span class="badge"></span>③ 休息室检查</span>
+        <span><span class="badge"></span>④ 休息室检查</span>
       </div>
       <div class="card-body" id="restBody">
         <div id="restEntries"></div>
@@ -1259,7 +1268,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
     <!-- 卡片 5：宿舍检查（默认无宿舍，开关打开才展开） -->
     <section class="card" data-card="train">
-      <div class="card-header"><span><span class="badge"></span>④ 培训</span></div>
+      <div class="card-header"><span><span class="badge"></span>⑤ 培训</span></div>
       <div class="card-body">
         <div id="trainEntries"></div>
         <button type="button" class="add-entry" id="btnTrainAdd">＋ 新增培训</button>
@@ -1268,7 +1277,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
     <!-- 卡片 3：员工心声（可多条，按项目区分） -->
     <section class="card" data-card="voice">
-      <div class="card-header"><span><span class="badge"></span>⑤ 员工心声</span></div>
+      <div class="card-header"><span><span class="badge"></span>⑥ 员工心声</span></div>
       <div class="card-body">
         <div id="voiceEntries"></div>
         <div id="voiceStats" style="font-size:12px;color:var(--text-light);margin-top:8px;"></div>
@@ -1278,7 +1287,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
     <!-- 卡片 4：休息室检查（可多条，按项目区分；标题开关控制是否有休息室） -->
     <section class="card" data-card="risk">
-      <div class="card-header"><span><span class="badge"></span>⑥ 风险点汇总</span></div>
+      <div class="card-header"><span><span class="badge"></span>⑦ 风险点汇总</span></div>
       <div class="card-body">
         <div class="risk-fixed">
           <div class="risk-fixed-t">
@@ -1313,7 +1322,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     <!-- 卡片 8：其他（开关控制，可多条，每条含主题 / 内容 / 照片） -->
     <section class="card" data-card="act">
       <div class="card-header">
-        <span><span class="badge"></span>⑦ 员工活动</span>
+        <span><span class="badge"></span>⑧ 员工活动</span>
         <div class="switch-row" style="padding:0;">
           <label class="switch">
             <input type="checkbox" id="actEnabled" />
@@ -1330,7 +1339,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     <!-- 卡片 8：文化检查（可多条，按项目区分） -->
     <section class="card" data-card="other">
       <div class="card-header">
-        <span><span class="badge"></span>⑧ 其他</span>
+        <span><span class="badge"></span>⑨ 其他</span>
         <div class="switch-row" style="padding:0;">
           <label class="switch" title="有额外事项需要记录时打开">
             <input type="checkbox" id="otherEnabled" />
@@ -1347,7 +1356,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     <!-- 卡片 9：次月走场计划（开关控制，打开后显示 4 条待填计划） -->
     <section class="card" data-card="dorm">
       <div class="card-header">
-        <span><span class="badge"></span>⑨ 宿舍检查</span>
+        <span><span class="badge"></span>⑩ 宿舍检查</span>
       </div>
       <div class="card-body" id="dormBody">
         <div id="dormEntries"></div>
@@ -1358,7 +1367,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     <!-- 卡片 6：一线人员核查（始终显示，可多条） -->
     <section class="card" data-card="plan">
       <div class="card-header">
-        <span><span class="badge"></span>⑩ 次月走场计划</span>
+        <span><span class="badge"></span>⑪ 次月走场计划</span>
         <span class="card-tools">
           <button class="btn" id="btnPlanTpl" style="font-size:11px;padding:3px 8px;">📄 模板下载</button>
           <button class="btn" id="btnPlanImport" style="font-size:11px;padding:3px 8px;">📥 导入模板</button>
@@ -1700,7 +1709,8 @@ const CHECK_MODS = ['rest', 'dorm', 'frontline'];
 const CHECK_META = {
   rest:      { label: '休息室检查',   box: 'restEntries',      offText: '无休息室', sheet: '休息室检查',   photo: '休息室检查' },
   dorm:      { label: '宿舍检查',     box: 'dormEntries',      offText: '无宿舍',   sheet: '宿舍检查',     photo: '宿舍检查' },
-  frontline: { label: '一线人员核查', box: 'frontlineEntries', offText: '',         sheet: '一线人员核查', photo: '一线人员核查' }
+  frontline: { label: '一线人员核查', box: 'frontlineEntries', offText: '',         sheet: '一线人员核查', photo: '一线人员核查' },
+  culture:   { label: '文化检查',       box: 'cultureEntries',   offText: '',         sheet: '文化检查',       photo: '文化检查' }
 };
 function blankChecks(mod) {
   return CHECK_DEFS[mod].map(c => ({ key: c.key, ok: true, reason: '' }));
@@ -1765,16 +1775,23 @@ function setEntryProjects(e, list) {
   e.projects = (list || []).map(p => String(p || '').trim()).filter(Boolean);
   e.project = e.projects[0] || '';
 }
-/* 文化检查（已并入一线人员核查卡）：从一线卡片派生按项目的文化检查明细，海报 / 导出兼容 */
+/* 文化检查（v1.17 独立模块）：数据在 S.culture.entries，海报 / 导出结构不变 */
+function cultureCardFilled(e) {
+  if (!e || typeof e !== 'object') return false;
+  return !!(entryProjects(e).length || e.culFollowed === false || e.culWeeklyOk === false ||
+    String(e.culFollowers || '').trim() || String(e.culWeeklyReason || '').trim());
+}
+function cultureEntriesFilled(S) { return ((S.culture && S.culture.entries) || []).filter(e => cultureCardFilled(e)); }
+function cultureOrphanCards(S) { return cultureEntriesFilled(S).filter(e => !entryProjects(e).length); }
 function cultureItemsFromEntries(S) {
   const out = [];
-  (S.frontline.entries || []).forEach(e => {
-    if (!e || !checkCardFilled(e, 'frontline') || !checkEntryOn(e, 'frontline')) return;
+  ((S.culture && S.culture.entries) || []).forEach(e => {
+    if (!cultureCardFilled(e)) return;
     const folOk = e.culFollowed !== false, wkOk = e.culWeeklyOk !== false;
     const fol = String(e.culFollowers || '').trim(), rsn = String(e.culWeeklyReason || '').trim();
     const ps = entryProjects(e);
     (ps.length ? ps : ['']).forEach(p => {
-      if (!p && folOk && wkOk && !fol && !rsn) return;   // 没项目又没文化问题，不产生虚行
+      if (!p && folOk && wkOk && !fol && !rsn) return;
       out.push({ project: p, followed: folOk, followers: folOk ? '' : fol, weeklyOk: wkOk, reason: wkOk ? '' : rsn });
     });
   });
@@ -1784,7 +1801,6 @@ function cultureItemsFromEntries(S) {
 function checkCardFilled(e, mod) {
   if (!e || typeof e !== 'object') return false;
   return !!(entryProjects(e).length ||
-    (mod === 'frontline' && (e.culFollowed === false || e.culWeeklyOk === false)) ||
     normChecks(e, mod).some(c => !c.ok) ||
     normExtras(e).some(x => x.label.trim()) ||
     String(e.other || '').trim() || (e.photos || []).length);
@@ -1798,6 +1814,9 @@ function checkProjectList(S) {
   CHECK_MODS.forEach(m => (S[m].entries || []).forEach(e => {
     entryProjects(e).forEach(p => { if (p && !list.includes(p)) list.push(p); });
   }));
+  cultureEntriesFilled(S).forEach(e => {
+    entryProjects(e).forEach(p => { if (p && !list.includes(p)) list.push(p); });
+  });
   return list;
 }
 /* 某项目在该模块填过内容且开着的卡片；没有则返回 null */
@@ -1876,6 +1895,17 @@ function normalizeState() {
   if (typeof State.culture.weeklyOk !== 'boolean') State.culture.weeklyOk = true;
   if (typeof State.culture.reason !== 'string') State.culture.reason = '';
   if (State.culture._merged !== true) State.culture._merged = false;
+  if (State.culture._split !== true) State.culture._split = false;
+  State.culture.entries.forEach(e => {
+    if (!e || typeof e !== 'object') return;
+    if (!e.id) e.id = uid();
+    if (typeof e.project !== 'string') e.project = '';
+    if (!Array.isArray(e.projects)) e.projects = e.project ? [e.project] : [];
+    if (typeof e.culFollowed !== 'boolean') e.culFollowed = e.followed !== false;
+    if (typeof e.culFollowers !== 'string') e.culFollowers = String(e.followers || '');
+    if (typeof e.culWeeklyOk !== 'boolean') e.culWeeklyOk = e.weeklyOk !== false;
+    if (typeof e.culWeeklyReason !== 'string') e.culWeeklyReason = String(e.reason || '');
+  });
   if (!State.risk || typeof State.risk !== 'object') State.risk = { items: [] };
   if (!Array.isArray(State.risk.items)) State.risk.items = [];
   State.risk.items.forEach(it => {
@@ -2009,35 +2039,31 @@ function migrateLegacyEntries() {
   if (!S.culture.entries.length &&
       (S.culture.project || S.culture.followed === false || S.culture.weeklyOk === false ||
        S.culture.followers || S.culture.reason)) {
+    const cp = String(S.culture.project || firstProject || '').trim();
     S.culture.entries.push({
-      id: uid(), project: S.culture.project || firstProject,
-      followed: S.culture.followed !== false,
-      followers: S.culture.followers || '',
-      weeklyOk: S.culture.weeklyOk !== false,
-      reason: S.culture.reason || ''
+      id: uid(), project: cp, projects: cp ? [cp] : [],
+      culFollowed: S.culture.followed !== false, culFollowers: S.culture.followers || '',
+      culWeeklyOk: S.culture.weeklyOk !== false, culWeeklyReason: S.culture.reason || ''
     });
   }
 
-  // 文化检查并入一线人员核查：老草稿的 culture 条目迁成一线卡片（只带文化字段），迁完清空
-  if (!S.culture._merged && Array.isArray(S.culture.entries)) {
-    S.culture.entries.forEach(e => {
-      if (!e || typeof e !== 'object') return;
-      const pj = String(e.project || '').trim();
-      if (!(pj || e.followed === false || e.weeklyOk === false ||
-            String(e.followers || '').trim() || String(e.reason || '').trim())) return;
-      const f = blankEntryOf('frontline');
-      setEntryProjects(f, pj ? [pj] : []);
-      f.culFollowed = e.followed !== false;
-      f.culFollowers = String(e.followers || '');
-      f.culWeeklyOk = e.weeklyOk !== false;
-      f.culWeeklyReason = String(e.reason || '');
-      S.frontline.entries.push(f);
+  // v1.17 文化检查拆回独立模块：老草稿一线卡上的文化字段迁到 culture.entries
+  if (!S.culture._split) {
+    (S.frontline.entries || []).forEach(f => {
+      if (!f || typeof f !== 'object') return;
+      if (!(f.culFollowed === false || f.culWeeklyOk === false ||
+            String(f.culFollowers || '').trim() || String(f.culWeeklyReason || '').trim())) return;
+      S.culture.entries.push({
+        id: uid(), projects: entryProjects(f).slice(), project: f.project || '',
+        culFollowed: f.culFollowed !== false, culFollowers: String(f.culFollowers || ''),
+        culWeeklyOk: f.culWeeklyOk !== false, culWeeklyReason: String(f.culWeeklyReason || '')
+      });
+      f.culFollowed = true; f.culFollowers = ''; f.culWeeklyOk = true; f.culWeeklyReason = '';
     });
-    S.culture._merged = true;
-    S.culture.entries = [];
+    S.culture._split = true;
   }
+  if (!S.culture.entries.length) S.culture.entries.push(blankEntryOf('culture'));
 
-  // 至少保留一条空白条目，页面不会是空的
   if (!S.train.entries.length) S.train.entries.push({ id: uid(), project: '', objects: '', content: '', count: 0, photos: [] });
   if (!S.voice.entries.length) S.voice.entries.push({ id: uid(), project: '', text: '', photos: [] });
   if (!S.rest.entries.length) S.rest.entries.push(blankEntryOf('rest'));
@@ -2358,7 +2384,7 @@ function freshStateForReset() {
     cityGroup: State.cityGroup || DEFAULT_CITY_GROUP,
     projects: [],                  // 项目标签一并清掉，下场重新加
     // 各模块先塞一条空白记录，清除后直接就能填，不用点「新增」
-    culture: { entries: [], project: '', followed: true, followers: '', weeklyOk: true, reason: '', _merged: true },
+    culture: { entries: [blankEntryOf('culture')], project: '', followed: true, followers: '', weeklyOk: true, reason: '', _merged: true, _split: true },
     risk: { items: [blankRiskItem()] },
     train: { entries: [blankEntryOf('train')], objects: '', content: '', count: 0, photos: [] },
     bp: { entries: [blankBpEntry()], details: [], leave: 0, photos: [] },
@@ -2375,7 +2401,7 @@ function freshStateForReset() {
 async function clearAll() {
   const ok = window.confirm(
     '确定要一键清除吗？\n\n' +
-    '会清空：调度中心、项目标签、血压 / 培训 / 员工心声 / 休息室 / 宿舍 / 一线人员核查（含文化检查）/ 员工活动、' +
+    '会清空：调度中心、项目标签、血压 / 培训 / 员工心声 / 休息室 / 宿舍 / 一线人员核查 / 文化检查/ 员工活动、' +
     '风险点、其他、次月走场计划的调度中心 / 项目 / 日期，以及全部照片。\n' +
     '每个模块会留一个空白填写框，不用再点「新增」。\n\n' +
     '会保留：城市、城市群、走场人；次月计划保留上次的城市群 / 城市 / 走场人（收起状态，需要时点开关展开）；日期改为今天。\n' +
@@ -2546,6 +2572,7 @@ function renderProjectTags() {
         if (next.length !== ps.length) setEntryProjects(en, next);
       });
       CHECK_MODS.forEach(m => dropGone(State[m].entries));
+      dropGone(State.culture.entries);
       ['train', 'voice', 'act', 'other', 'bp'].forEach(m => dropGone(State[m].entries));
       dropGone(State.risk.items);
       renderProjectTags();
@@ -2677,31 +2704,11 @@ function checkEntryHtml(mod, e, i) {
         <span class="slider"></span>
       </label>
     </div>`;
-  // 文化检查（已并入一线人员核查卡）：不计入合格 / 不合格项数，明细单独展示
-  const culHtml = mod === 'frontline' ? `
-    <div class="check-list cul-list">
-      <div class="check-row cul-sec">
-        <div class="check-line"><span class="check-label">抖音、视频号是否均已关注</span>
-          ${segSwitchHtml('data-culfollow="1"', e.culFollowed !== false, '已关注', '未关注')}</div>
-        <div class="check-reason cul-followers-row" style="display:${e.culFollowed === false ? 'block' : 'none'};">
-          <label>未关注人员</label>
-          <input type="text" class="form-input" data-field="culFollowers" value="${escapeAttr(e.culFollowers || '')}" placeholder="填写未关注抖音/视频号的人员姓名" /></div>
-      </div>
-      <div class="check-row cul-sec">
-        <div class="check-line"><span class="check-label">一周一例抽查结果</span>
-          ${segSwitchHtml('data-culweekly="1"', e.culWeeklyOk !== false, '合格', '不合格')}</div>
-        <div class="check-reason cul-reason-row" style="display:${e.culWeeklyOk === false ? 'block' : 'none'};">
-          <label>不合格原因</label>
-          <textarea class="form-textarea" data-field="culWeeklyReason" placeholder="填写一周一例抽查不合格的具体原因...">${escapeHtml(e.culWeeklyReason || '')}</textarea></div>
-      </div>
-    </div>
-  ` : '';
   const body = on ? `
     <div class="form-row"><label>所属项目（可多选，勾选的项目共用这套检查结果）</label>${projectChipsHtml(e, true)}</div>
     <div class="form-row"><label>检查结果</label><div class="check-list">${rows}${extras}
       <button type="button" class="check-add" data-add-extra="1">＋ 新增检查项</button>
     </div></div>
-    ${culHtml}
     <div class="form-row"><label>其他</label>
       <input type="text" class="form-input" data-field="other" value="${escapeAttr(e.other || '')}" placeholder="其他检查情况（选填）" /></div>
     ${photosRowHtml(e, photoLabel)}` : `
@@ -2720,6 +2727,71 @@ function renderCheckEntries(mod) {
 function renderRestEntries() { renderCheckEntries('rest'); }
 function renderDormEntries() { renderCheckEntries('dorm'); }
 function renderFrontlineEntries() { renderCheckEntries('frontline'); }
+
+/* 文化检查（v1.17 独立）：一卡多项目，卡内两项沿用紧凑 check-row */
+function cultureEntryHtml(e, i) {
+  const folOn = e.culFollowed !== false, wkOn = e.culWeeklyOk !== false;
+  return entryShell('culture', e, i, `
+    <div class="form-row"><label>所属项目（可多选，勾选的项目共用这套检查结果）</label>${projectChipsHtml(e, true)}</div>
+    <div class="check-list cul-list">
+      <div class="check-row cul-sec">
+        <div class="check-line"><span class="check-label">抖音、视频号是否均已关注</span>
+          ${segSwitchHtml('data-culfollow="1"', folOn, '已关注', '未关注')}</div>
+        <div class="check-reason cul-followers-row" style="display:${folOn ? 'none' : 'block'};">
+          <label>未关注人员</label>
+          <input type="text" class="form-input" data-field="culFollowers" value="${escapeAttr(e.culFollowers || '')}" placeholder="填写未关注抖音/视频号的人员姓名" /></div>
+      </div>
+      <div class="check-row cul-sec">
+        <div class="check-line"><span class="check-label">一周一例抽查结果</span>
+          ${segSwitchHtml('data-culweekly="1"', wkOn, '合格', '不合格')}</div>
+        <div class="check-reason cul-reason-row" style="display:${wkOn ? 'none' : 'block'};">
+          <label>不合格原因</label>
+          <textarea class="form-textarea" data-field="culWeeklyReason" placeholder="填写一周一例抽查不合格的具体原因...">${escapeHtml(e.culWeeklyReason || '')}</textarea></div>
+      </div>
+    </div>
+  `);
+}
+function renderCultureEntries() {
+  const box = document.getElementById('cultureEntries');
+  if (!box) return;
+  box.innerHTML = State.culture.entries.map((e, i) => cultureEntryHtml(e, i)).join('');
+  bindCultureEntries(State.culture.entries, renderCultureEntries, box);
+}
+function bindCultureEntries(list, rerender, box) {
+  box.querySelectorAll('.entry-item').forEach(wrap => {
+    const entry = list.find(x => x.id === wrap.dataset.eid);
+    if (!entry) return;
+    wrap.querySelectorAll('[data-field]').forEach(el => {
+      el.addEventListener('input', () => {
+        entry[el.dataset.field] = el.value;
+        syncModuleAggregates(); renderPoster();
+      });
+    });
+    const fol = wrap.querySelector('[data-culfollow]');
+    if (fol) bindSegSwitch(fol, ok => {
+      entry.culFollowed = ok;
+      const row = wrap.querySelector('.cul-followers-row');
+      if (row) row.style.display = ok ? 'none' : 'block';
+      if (ok) entry.culFollowers = '';
+      syncModuleAggregates(); renderPoster();
+    });
+    const wk = wrap.querySelector('[data-culweekly]');
+    if (wk) bindSegSwitch(wk, ok => {
+      entry.culWeeklyOk = ok;
+      const row = wrap.querySelector('.cul-reason-row');
+      if (row) row.style.display = ok ? 'none' : 'block';
+      if (ok) entry.culWeeklyReason = '';
+      syncModuleAggregates(); renderPoster();
+    });
+    bindProjectChips(wrap, entry, rerender);
+    wrap.querySelector('.delx').addEventListener('click', () => {
+      const i = list.indexOf(entry);
+      if (i > -1) list.splice(i, 1);
+      if (!list.length) list.push(blankEntryOf('culture'));
+      syncModuleAggregates(); rerender(); renderPoster();
+    });
+  });
+}
 
 function renderActEntries() {
   const box = document.getElementById('actEntries');
@@ -2758,6 +2830,7 @@ function blankEntryOf(mod) {
   if (mod === 'train') return { id: uid(), project: '', objects: '', content: '', count: 0, photos: [] };
   if (mod === 'voice') return { id: uid(), project: '', text: '', photos: [] };
   if (mod === 'rest' || mod === 'dorm' || mod === 'frontline') return { id: uid(), projects: [], project: '', enabled: checkEntryDefaultOn(mod), checks: blankChecks(mod), extras: [], other: '', photos: [], culFollowed: true, culFollowers: '', culWeeklyOk: true, culWeeklyReason: '' };
+  if (mod === 'culture') return { id: uid(), projects: [], project: '', culFollowed: true, culFollowers: '', culWeeklyOk: true, culWeeklyReason: '' };
   if (mod === 'other') return { id: uid(), project: '', theme: '', content: '', photos: [] };
   if (mod === 'bp') return blankBpEntry();
   return { id: uid(), project: '', theme: '', coverCount: 0, summary: '', photos: [] };
@@ -2813,30 +2886,6 @@ function bindEntryCards(mod, list, rerender, box) {
         renderPoster();
       });
     });
-
-    // 文化检查（已并入一线人员核查卡）：是否关注 / 一周一例
-    const culFollowGroup = wrap.querySelector('[data-culfollow]');
-    if (culFollowGroup) {
-      bindSegSwitch(culFollowGroup, ok => {
-        entry.culFollowed = ok;
-        const row = wrap.querySelector('.cul-followers-row');
-        if (row) row.style.display = ok ? 'none' : 'block';
-        if (ok) entry.culFollowers = '';
-        syncModuleAggregates();
-        renderPoster();
-      });
-    }
-    const culWeeklyGroup = wrap.querySelector('[data-culweekly]');
-    if (culWeeklyGroup) {
-      bindSegSwitch(culWeeklyGroup, ok => {
-        entry.culWeeklyOk = ok;
-        const row = wrap.querySelector('.cul-reason-row');
-        if (row) row.style.display = ok ? 'none' : 'block';
-        if (ok) entry.culWeeklyReason = '';
-        syncModuleAggregates();
-        renderPoster();
-      });
-    }
 
     // 所属项目 chip：一线 / 休息室 / 宿舍多选，培训 / 心声 / 活动 / 其他单选
     bindProjectChips(wrap, entry, rerender);
@@ -3566,8 +3615,13 @@ function buildCheckDetailHtml(S) {
       out.push(buildCheckItemCard(m.label,
         ['检查项', '合格项目', '不合格项目及情况'], ['30%', '34%', '36%'], rows, cardNo()));
     }
-    // 文化检查白卡：与其他模块同版式（检查项 | 合格项目 | 不合格项目及情况），不计入一线的项数
-    if (m.mod === 'frontline' && cards.length) {
+    // 文化检查白卡（v1.17 独立模块）
+    const culCards = [];
+    cultureEntriesFilled(S).forEach(e => {
+      const ps = entryProjects(e);
+      (ps.length ? ps : ['—']).forEach(p => culCards.push({ proj: p, e }));
+    });
+    if (culCards.length) {
       const culDefs = [
         { label: '抖音、视频号是否均已关注', ok: e => e.culFollowed !== false,
           reason: e => { const f = String(e.culFollowers || '').trim(); return '未关注' + (f ? '（' + f + '）' : ''); } },
@@ -3576,7 +3630,7 @@ function buildCheckDetailHtml(S) {
       ];
       const culRows = culDefs.map(def => {
         const oks = [], bads = [];
-        cards.forEach(c => {
+        culCards.forEach(c => {
           if (def.ok(c.e)) oks.push(c.proj);
           else bads.push(`<span class="bad">${escapeHtml(c.proj)}：${escapeHtml(def.reason(c.e))}</span>`);
         });
@@ -3679,7 +3733,7 @@ function buildPosterHtml() {
     });
   }
 
-  // 检查类模块（休息室 / 宿舍 / 一线人员核查）：模块名只写一次，逐项目换行写「项目名 合格X项，不合格X项」；
+  // 检查类模块（休息室 / 宿舍 / 一线人员核查）：模块名只写一次，逐项目写「项目名 合格X项，不合格X项」；
   // 不合格明细不再写在这里（下方「走场明细」表格已逐条列出）；该模块没写的项目默认没有休息室 / 宿舍；一线核查没写的项目不列
   const CHECK_SUM_KEY = { rest: '休息室', dorm: '宿舍', frontline: '一线核查' };
   const checkProjects = checkProjectList(S);
@@ -3703,20 +3757,6 @@ function buildPosterHtml() {
   pushCheckSummary('rest');
   pushCheckSummary('dorm');
   pushCheckSummary('frontline');
-
-  // 员工活动
-  if (S.act.enabled) {
-    const actRows = (S.act.entries || []).filter(e => e && ((e.theme || '').trim() || +e.coverCount > 0 || (e.summary || '').trim()));
-    if (actRows.length) {
-      const people = actRows.reduce((a, e) => a + (+e.coverCount || 0), 0);
-      const themes = [];
-      actRows.forEach(e => { const t = (e.theme || '').trim(); if (t && !themes.includes(t)) themes.push(t); });
-      modRows.push({
-        k: '员工活动',
-        v: `${covPrefix(modProjN(actRows))}<b>${actRows.length}</b> 场${themes.length ? `（${escapeHtml(trunc(themes.join('、'), 20))}）` : ''}${people ? `，覆盖 <b>${people}</b> 人` : ''}`
-      });
-    }
-  }
 
   // 血压：应测 / 实测分开算，未测（请假、外出等）的人不进「正常」
   const bpExpectN = bpExpectCount();
@@ -3748,21 +3788,6 @@ function buildPosterHtml() {
     modRows.push({ k: '血压', v });
   }
 
-  // 文化检查（已并入一线人员核查卡，这里单独成行展示，不计入一线的合格 / 不合格项数）
-  const culRows = cultureItemsFromEntries(S);
-  if (culRows.length) {
-    const badFollow = culRows.filter(e => e.followed === false);
-    const badWeekly = culRows.filter(e => e.weeklyOk === false);
-    const withProj = (e, txt) => `${e.project ? e.project + '：' : ''}${txt}`;
-    const followTxt = badFollow.length
-      ? `<span class="warn">抖音/视频号未全部关注（${escapeHtml(badFollow.map(e => withProj(e, (e.followers || '未填人员').trim())).join('；'))}）</span>`
-      : '<span class="ok">抖音/视频号均已关注</span>';
-    const weeklyTxt = badWeekly.length
-      ? `<span class="warn">一周一例抽查不合格（${escapeHtml(badWeekly.map(e => withProj(e, (e.reason || '未填原因').trim())).join('；'))}）</span>`
-      : '一周一例抽查合格';
-    modRows.push({ k: '文化检查', v: `${covPrefix(modProjN(culRows))}${followTxt}；${weeklyTxt}` });
-  }
-
   // 其他事项（开关打开且填过内容才显示）：每条都带项目名
   if (S.other.enabled) {
     const otherRows = (S.other.entries || []).filter(e =>
@@ -3780,6 +3805,21 @@ function buildPosterHtml() {
         v: `${covPrefix(modProjN(otherRows))}<b>${otherRows.length}</b> 条${seg.length ? `（${escapeHtml(seg.join('；'))}）` : ''}`
       });
     }
+  }
+
+  // 文化检查（独立模块）：汇总文字恢复 v1.16 写法，不计入一线核查的合格 / 不合格项数
+  const culRows = cultureItemsFromEntries(S);
+  if (culRows.length) {
+    const badFollow = culRows.filter(e => e.followed === false);
+    const badWeekly = culRows.filter(e => e.weeklyOk === false);
+    const withProj = (e, txt) => `${e.project ? e.project + '：' : ''}${txt}`;
+    const followTxt = badFollow.length
+      ? `<span class="warn">抖音/视频号未全部关注（${escapeHtml(badFollow.map(e => withProj(e, (e.followers || '未填人员').trim())).join('；'))}）</span>`
+      : '<span class="ok">抖音/视频号均已关注</span>';
+    const weeklyTxt = badWeekly.length
+      ? `<span class="warn">一周一例抽查不合格（${escapeHtml(badWeekly.map(e => withProj(e, (e.reason || '未填原因').trim())).join('；'))}）</span>`
+      : '一周一例抽查合格';
+    modRows.push({ k: '文化检查', v: `${covPrefix(modProjN(culRows))}${followTxt}；${weeklyTxt}` });
   }
 
   // 总结行统一按左侧输入卡片的顺序展示：一线核查→文化检查→休息室→培训→员工心声→血压→员工活动→其他→宿舍
@@ -3877,7 +3917,7 @@ function buildPosterHtml() {
   // 风险点标题与血压预警标题都放在灰底上，只有表格数据用白色圆角卡片托底
   const bpBlock = (bpAbn > 0 || umList.length) ? `
     <div class="p2-risk">${bpTitle}</div>
-    ${(bpInner || umBlock) ? `<div class="p2-panel">${bpInner ? `<div class="rc-tb">${bpInner}</div>` : ''}${umBlock}</div>` : ''}` : '';
+    ${(bpInner || umBlock) ? `<div class="p2-chk-card">${bpInner ? `<div class="rc-tb">${bpInner}</div>` : ''}${umBlock}</div>` : ''}` : '';
 
   // ---------- 照片反馈（按模块汇总，带来源小标签） ----------
   const FEED = [
@@ -3932,10 +3972,8 @@ function buildPosterHtml() {
 
     <div class="p2-sec">
       <div class="p2-sec-h"><span class="arrow p"></span><span class="txt blue">照片反馈</span></div>
-      <div class="p2-panel">
-        <div class="p2-photos">
-          <div class="grid">${feedHtml || '<div class="p2-ph"><span class="phico">暂无照片</span></div>'}</div>
-        </div>
+      <div class="p2-photos">
+        <div class="grid">${feedHtml || '<div class="p2-ph"><span class="phico">暂无照片</span></div>'}</div>
       </div>
     </div>
 
@@ -4298,6 +4336,7 @@ function refreshProjectDependent() {
   renderRestEntries();
   renderDormEntries();
   renderFrontlineEntries();
+  renderCultureEntries();
   renderActEntries();
   renderOtherEntries();
   renderRiskList();
@@ -4317,6 +4356,7 @@ function renderAll() {
   renderRestEntries();
   renderDormEntries();
   renderFrontlineEntries();
+  renderCultureEntries();
   renderActEntries();
   renderOtherEntries();
   renderRiskList();
@@ -5810,7 +5850,7 @@ function bindEvents() {
     const last = list[list.length - 1];
     const e = blankEntryOf(mod);
     // 连续录入时省一次选择：检查类模块复制上一张卡的多选项目，其余模块沿用单选
-    if (last) { if (CHECK_MODS.includes(mod)) setEntryProjects(e, entryProjects(last)); else if (last.project) e.project = last.project; }
+    if (last) { if (CHECK_MODS.includes(mod) || mod === 'culture') setEntryProjects(e, entryProjects(last)); else if (last.project) e.project = last.project; }
     list.push(e);
     syncModuleAggregates();
     rerender();
@@ -5821,6 +5861,7 @@ function bindEvents() {
   document.getElementById('btnRestAdd').addEventListener('click', () => addEntry('rest', State.rest.entries, renderRestEntries));
   document.getElementById('btnDormAdd').addEventListener('click', () => addEntry('dorm', State.dorm.entries, renderDormEntries));
   document.getElementById('btnFrontlineAdd').addEventListener('click', () => addEntry('frontline', State.frontline.entries, renderFrontlineEntries));
+  document.getElementById('btnCultureAdd').addEventListener('click', () => addEntry('culture', State.culture.entries, renderCultureEntries));
   document.getElementById('btnActAdd').addEventListener('click', () => addEntry('act', State.act.entries, renderActEntries));
   document.getElementById('btnOtherAdd').addEventListener('click', () => addEntry('other', State.other.entries, renderOtherEntries));
 
