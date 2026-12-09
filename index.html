@@ -916,14 +916,14 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     .p2-sum .ok { color: #16A34A; font-weight: 700; }
     .p2-sum .muted { color: #6B7280; }
     .p2-chk { margin-bottom: 16px; }
-    .p2-chk-h { font-size: 17px; font-weight: 700; color: #0E9F9A; letter-spacing: .5px; margin: 14px 0 8px; display: flex; align-items: center; }
+    .p2-chk-h { font-size: 17px; font-weight: 700; color: #007FFF; letter-spacing: .5px; margin: 14px 0 8px; display: flex; align-items: center; }
     .p2-chk-h .no { margin-right: 6px; }
     .p2-chk-card {
       background: #fff; border-radius: 12px; overflow: hidden;
       box-shadow: 0 2px 8px rgba(0,0,0,0.07);
     }
     table.p2-chk-t { width: 100%; border-collapse: collapse; font-size: 13.5px; }
-    table.p2-chk-t th { background: #0E9F9A; color: #fff; padding: 8px 8px; font-weight: 700; text-align: center; }
+    table.p2-chk-t th { background: #007FFF; color: #fff; padding: 8px 8px; font-weight: 700; text-align: center; }
     table.p2-chk-t td { border-bottom: 1px solid #E8EEF2; padding: 7px 8px; color: #2C3E50; line-height: 1.5; text-align: center; }
     table.p2-chk-t tr:last-child td { border-bottom: 0; }
     .p2-chk-t .bad { color: #dc2626; font-weight: 700; }
@@ -939,8 +939,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     .p2-sec-h .txt { font-size: 19px; font-weight: 800; letter-spacing: 2px; }
     .p2-sec-h .txt.red { color: var(--danger, #EF4444); }
     .p2-sec-h .txt.blue { color: var(--primary); }
-    .p2-sec-h.chk-sec .arrow.p { border-left-color: #0E9F9A; filter: none; }
-    .p2-sec-h.chk-sec .txt.blue { color: #0E9F9A; }
+    .p2-sec-h.chk-sec .arrow.p { border-left-color: #007FFF; filter: none; }
+    .p2-sec-h.chk-sec .txt.blue { color: #007FFF; }
     .p2-risk { margin-bottom: 12px; }
     .p2-risk .rt { font-size: 17px; font-weight: 700; margin-bottom: 4px; color: #111; }
     .p2-risk .rt .no { color: var(--danger, #EF4444); margin-right: 6px; }
@@ -1149,6 +1149,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     .plan-item.plan-need-date{box-shadow:0 0 0 2px rgba(255,77,79,.35)}
     input.plan-need-date{border-color:#ff4d4f!important;background:#FFF5F5!important}
     .card.plan-need-date{box-shadow:0 0 0 3px rgba(255,77,79,.45)}
+    .entry-item.plan-need-date{box-shadow:0 0 0 2px rgba(255,77,79,.45);border-radius:10px}
+    .proj-chips.plan-need-date .proj-chip{border-color:#ff4d4f!important;color:#C0392B!important}
   </style>
 <link rel="manifest" href="./manifest.webmanifest" />
 <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
@@ -1169,6 +1171,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   </div>
   <div class="actions">
     <a class="btn" id="btnManual" href="./走场填表工具操作手册.html" target="_blank" rel="noopener" title="在新标签页打开操作手册"><span class="full">操作手册</span></a>
+    <button class="btn" id="btnImportPack" title="导入走场包 zip，整体覆盖当前草稿，照片一并恢复"><span class="full">📥 导入走场包</span></button>
+    <input type="file" id="packFileInput" accept=".zip" style="display:none">
     <button class="btn" id="btnLoadDraft"><span class="full">载入草稿</span></button>
     <button class="btn" id="btnSaveDraft"><span class="full">保存草稿</span></button>
     <button class="btn btn-clear" id="btnClearAll" title="清空全部填写内容，保留城市 / 城市群 / 走场人"><span class="full">🧹 一键清除</span></button>
@@ -1911,6 +1915,9 @@ function normalizeState() {
   State.risk.items.forEach(it => {
     if (!it || typeof it !== 'object') return;
     if (typeof it.project !== 'string') it.project = '';
+    // 老草稿只有 projects 数组时补回 project，否则导出 / 汇总里的「项目」列会是空的
+    if (!Array.isArray(it.projects)) it.projects = it.project ? [it.project] : [];
+    if (!it.project && it.projects.length) it.project = String(it.projects[0] || '');
     if (typeof it.topic !== 'string') it.topic = '';
     if (typeof it.content !== 'string') it.content = '';
     if (!Array.isArray(it.photos)) it.photos = [];
@@ -2350,6 +2357,241 @@ async function loadDraftFromFile(file) {
   }
 }
 
+/* ---------- 导入走场包（zip）：record.json + 走场照片汇总 → 可编辑草稿 ----------
+   走场包里的 record.json 是「导出专用精简结构」（字段扁平/按项目分组、照片只有 photoCount），
+   不能直接 Object.assign 到 State。这里把它还原成模块 entries 结构，再把照片按文件名里的
+   「条目序号-照片序号」挂回对应条目，最后整体覆盖草稿并回存。 */
+function recordToState(rec, photos) {
+  const uidLocal = () => 'ip' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  const S = {
+    walkers: Array.isArray(rec.walkers) ? rec.walkers.slice() : [...DEFAULT_WALKERS],
+    baseDate: String(rec.baseDate || localDateStr(-1)),
+    city: String(rec.city || ''),
+    scheduleCenter: String(rec.scheduleCenter || ''),
+    cityGroup: String(rec.cityGroup || DEFAULT_CITY_GROUP),
+    projects: Array.isArray(rec.projects) ? rec.projects.slice() : [],
+    culture: { entries: [], project: '', followed: true, followers: '', weeklyOk: true, reason: '', _merged: true, _split: true },
+    risk: { items: [] },
+    train: { entries: [], objects: '', content: '', count: 0, photos: [] },
+    bp: { entries: [], details: [], leave: 0, photos: [] },
+    voice: { entries: [], lines: [], photos: [] },
+    rest: { enabled: true, entries: [], qualified: true, reason: '', photos: [] },
+    dorm: { enabled: false, entries: [], photos: [] },
+    frontline: { entries: [], photos: [] },
+    act: { enabled: false, entries: [], theme: '', coverCount: 0, summary: '', photos: [] },
+    other: { enabled: false, entries: [], photos: [] },
+    plan: { enabled: false, items: [] },
+  };
+  const setP = (e, project) => { e.project = String(project || ''); e.projects = e.project ? [e.project] : []; };
+  const phOf = (entry) => entry.photos || (entry.photos = []);
+
+  // 文化检查：items → culture.entries（文化字段已下沉到独立卡片，不再是平铺聚合）
+  const cItems = (rec.culture && Array.isArray(rec.culture.items)) ? rec.culture.items : [];
+  if (cItems.length) {
+    cItems.forEach(it => {
+      const e = blankEntryOf('culture');
+      setP(e, it.project);
+      e.culFollowed = it.followed !== false;
+      e.culFollowers = it.followed === false ? String(it.followers || '') : '';
+      e.culWeeklyOk = it.weeklyOk !== false;
+      e.culWeeklyReason = it.weeklyOk === false ? String(it.reason || '') : '';
+      phOf(e);
+      S.culture.entries.push(e);
+    });
+  } else {
+    S.culture.entries.push(blankEntryOf('culture'));
+  }
+
+  // 风险点：items → risk.items（保留照片，稍后按序号挂回）
+  ((rec.risk && rec.risk.items) || []).forEach(it => {
+    if (!it || (!it.topic && !it.content && !(it.photoCount > 0))) return;
+    const e = { topic: String(it.topic || ''), content: String(it.content || ''), photos: [] };
+    setP(e, it.project);
+    S.risk.items.push(e);
+  });
+  if (!S.risk.items.length) S.risk.items.push(blankRiskItem());
+
+  // 培训：items → train.entries
+  ((rec.train && rec.train.items) || []).forEach(it => {
+    const e = { id: uidLocal(), objects: String(it.objects || ''), content: String(it.content || ''), count: +it.count || 0, photos: [] };
+    setP(e, it.project);
+    S.train.entries.push(e);
+  });
+  if (!S.train.entries.length) S.train.entries.push(blankEntryOf('train'));
+
+  // 血压：items → bp.entries（项目原样保留——用户选了「保留包里的项目」）
+  ((rec.bp && rec.bp.items) || []).forEach(it => {
+    const e = {
+      id: uidLocal(),
+      expect: (it.expect === 0 || it.expect) ? +it.expect : '',
+      actual: (it.actual === 0 || it.actual) ? +it.actual : '',
+      leave: +it.leave || '',
+      unmeasured: (it.unmeasured || []).map(r => ({ name: String(r.name || ''), reason: String(r.reason || '') })),
+      details: (it.details || []).map(r => ({ name: String(r.name || ''), systolic: r.systolic == null ? '' : r.systolic, diastolic: r.diastolic == null ? '' : r.diastolic })),
+      photos: [],
+    };
+    setP(e, it.project);
+    S.bp.entries.push(e);
+  });
+  if (!S.bp.entries.length) S.bp.entries.push(blankBpEntry());
+
+  // 员工心声：items[].lines → voice.entries[].text
+  ((rec.voice && rec.voice.items) || []).forEach(it => {
+    const e = { id: uidLocal(), text: (it.lines || []).join('\n'), photos: [] };
+    setP(e, it.project);
+    S.voice.entries.push(e);
+  });
+  if (!S.voice.entries.length) S.voice.entries.push(blankEntryOf('voice'));
+
+  // 检查类模块（休息室 / 宿舍 / 一线核查）：packCard → entries
+  const checkListOf = (mod) => {
+    const pack = rec[mod] || {};
+    (pack.items || []).forEach(it => {
+      const on = it.enabled !== false;
+      if (!on) return; // 没开卡的项目不还原成卡（状态栏由入口卡片表达）
+      const e = blankEntryOf(mod);
+      setP(e, it.project);
+      (it.checks || []).forEach(c => {
+        const fixed = (CHECK_DEFS[mod] || []).find(d => d.key === c.key);
+        if (fixed) {
+          const hit = e.checks.find(x => x.key === c.key);
+          if (hit) { hit.ok = c.ok !== false; hit.reason = String(c.reason || ''); }
+        } else if (c.label && String(c.label).trim()) {
+          e.extras.push({ id: uidLocal(), label: String(c.label), ok: c.ok !== false, reason: String(c.reason || '') });
+        }
+      });
+      e.other = String(it.other || '');
+      phOf(e);
+      S[mod].entries.push(e);
+    });
+    if (!S[mod].entries.length) S[mod].entries.push(blankEntryOf(mod));
+  };
+  checkListOf('rest'); checkListOf('dorm'); checkListOf('frontline');
+  S.rest.enabled = true; // 有休息室卡才恢复；无卡时保持默认有（与导出端一致）
+  S.dorm.enabled = S.dorm.entries.some(e => e.enabled !== false) || (rec.dorm && rec.dorm.enabled !== false && (rec.dorm.items || []).length > 0);
+
+  // 员工活动 / 其他：items → entries
+  ((rec.act && rec.act.items) || []).forEach(it => {
+    const e = { id: uidLocal(), theme: String(it.theme || ''), coverCount: +it.coverCount || 0, summary: String(it.summary || ''), photos: [] };
+    setP(e, it.project);
+    S.act.entries.push(e);
+  });
+  S.act.enabled = !!(rec.act && rec.act.enabled) || S.act.entries.length > 0;
+  if (!S.act.entries.length) S.act.entries.push(blankEntryOf('act'));
+
+  ((rec.other && rec.other.items) || []).forEach(it => {
+    const e = { id: uidLocal(), theme: String(it.theme || ''), content: String(it.content || ''), photos: [] };
+    setP(e, it.project);
+    S.other.entries.push(e);
+  });
+  S.other.enabled = !!(rec.other && rec.other.enabled) || S.other.entries.length > 0;
+  if (!S.other.entries.length) S.other.entries.push(blankEntryOf('other'));
+
+  // 次月走场计划：nextMonthPlan → plan.items
+  ((rec.nextMonthPlan || [])).forEach(p => {
+    const projects = Array.isArray(p.projects) && p.projects.length ? p.projects.slice() :
+      (p.project ? String(p.project).split(/[、,，]/).map(s => s.trim()).filter(Boolean) : []);
+    S.plan.items.push({
+      cityGroup: String(p.cityGroup || ''), city: String(p.city || ''),
+      project: projects[0] || String(p.project || ''), projects: projects,
+      dispatchCenter: String(p.dispatchCenter || ''), walker: String(p.walker || ''), date: String(p.date || ''),
+    });
+  });
+  S.plan.enabled = S.plan.items.length > 0;
+
+  /* 照片挂回：文件名规则（见 exportZip）
+     - 血压测量：  ${i+1}-${name}.jpg                     → State.bp.photos[i]
+     - 风险点：    ${prefix}风险点${ri+1}-${pi+1}-${nm}.jpg → State.risk.items[ri].photos[pi]
+     - 其它模块：  ${prefix}${ei+1}-${pi+1}-${nm}.jpg       → State[mod].entries[ei].photos[pi]  */
+  const MODULE_KEY = {
+    '培训': 'train', '员工心声': 'voice', '休息室检查': 'rest', '宿舍检查': 'dorm',
+    '一线人员核查': 'frontline', '员工活动': 'act', '其他': 'other',
+  };
+  (photos || []).forEach(p => {
+    let ei, pi;
+    if (p.mod === '血压测量') {
+      // 文件名 ${i+1}-${name}.jpg → 只带一个序号（照片在 S.bp.photos 的全局位置）
+      const m = String(p.name || '').match(/^(\d+)-/);
+      if (!m) return;
+      ei = +m[1] - 1;
+      S.bp.photos[ei] = p;
+      return;
+    }
+    const m = String(p.name || '').match(/-(\d+)-(\d+)-[^-]*\.jpg$/i);
+    if (!m) return;
+    ei = +m[1] - 1; pi = +m[2] - 1;
+    if (p.mod === '风险点') {
+      const hit = S.risk.items[ei];
+      if (hit) hit.photos[pi] = p;
+    } else {
+      const mod = S[MODULE_KEY[p.mod]];
+      const arr = mod && mod.entries[ei] && mod.entries[ei].photos;
+      if (arr) arr[pi] = p;
+    }
+  });
+  // 文件名序号可能跳号（某条没拍照），数组里会留空位；清掉，避免缩略图渲染到 undefined 报错
+  ['train', 'voice', 'rest', 'dorm', 'frontline', 'act', 'other'].forEach(m => {
+    ((S[m] && S[m].entries) || []).forEach(e => {
+      if (e && Array.isArray(e.photos)) e.photos = e.photos.filter(Boolean);
+    });
+  });
+  if (S.bp && Array.isArray(S.bp.photos)) S.bp.photos = S.bp.photos.filter(Boolean);
+  ((S.risk && S.risk.items) || []).forEach(it => {
+    if (it && Array.isArray(it.photos)) it.photos = it.photos.filter(Boolean);
+  });
+  return S;
+}
+
+async function importWalkPack(file) {
+  if (!file) return;
+  try {
+    if (typeof JSZip === 'undefined') throw new Error('JSZip 未加载，无法解析走场包');
+    const zip = await JSZip.loadAsync(file);
+    const recFile = zip.file('record.json');
+    if (!recFile) throw new Error('这个 zip 里没有 record.json，不是本工具导出的走场包');
+    const rec = JSON.parse(await recFile.async('string'));
+    if (!rec || typeof rec !== 'object') throw new Error('record.json 内容无效');
+
+    // 照片：走场照片汇总/<模块>/<文件名>.jpg → {name, dataUrl, mod}
+    const photos = [];
+    const PHOTO_ROOT = '走场照片汇总/';
+    const names = Object.keys(zip.files).filter(n => n.indexOf(PHOTO_ROOT) === 0 && !zip.files[n].dir && /\.(jpg|jpeg|png)$/i.test(n));
+    for (const name of names) {
+      const parts = name.split('/');
+      if (parts.length < 3) continue;
+      const mod = parts[1];
+      const dataUrl = 'data:image/jpeg;base64,' + await zip.file(name).async('base64');
+      photos.push({ name: parts.slice(2).join('/'), dataUrl, mod });
+    }
+
+    const data = recordToState(rec, photos);
+    const ok = window.confirm(
+      '导入走场包会「整体覆盖」当前正在填写的草稿，并恢复包里的照片。\n\n' +
+      '会覆盖：调度中心 / 项目 / 各模块内容 / 风险点 / 血压 / 次月计划 / 照片。\n' +
+      '包里没填的项目会保持不选，可继续补充。\n\n' +
+      '确定继续吗？（当前填写内容将被替换，不可撤销）'
+    );
+    if (!ok) return;
+
+    Object.keys(State).forEach(k => { delete State[k]; });
+    Object.assign(State, data);
+    normalizeState();
+    syncModuleAggregates();
+    // 先清空海报照片的旋转/缩放/尺寸缓存，再渲染；dims 是 Map，必须 clear，不能赋成普通对象
+    if (PosterPhotoState && typeof PosterPhotoState === 'object') {
+      PosterPhotoState.crops = {};
+      if (PosterPhotoState.dims && typeof PosterPhotoState.dims.clear === 'function') PosterPhotoState.dims.clear();
+      else PosterPhotoState.dims = new Map();
+    }
+    renderAll();
+    try { await saveDraft({ silent: true }); } catch (_) {}
+    toast('✅ 走场包已导入：草稿已覆盖，照片已恢复，可继续补充填写');
+  } catch (e) {
+    console.error(e);
+    toast('❌ 走场包导入失败：' + (e && e.message ? e.message : e));
+  }
+}
+
 async function clearDraft() {
   try { await idbDel(STORAGE_KEY); } catch (_) {}
   try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
@@ -2713,7 +2955,7 @@ function checkEntryHtml(mod, e, i) {
       <input type="text" class="form-input" data-field="other" value="${escapeAttr(e.other || '')}" placeholder="其他检查情况（选填）" /></div>
     ${photosRowHtml(e, photoLabel)}` : `
     <div class="form-row"><label>所属项目（可多选）</label>${projectChipsHtml(e, true)}</div>
-    <div class="chk-off-note">该项目${escapeHtml(CHECK_META[mod].offText)}，需要填写检查情况请打开上方开关。</div>`;
+    <div class="chk-off-note">该项目${escapeHtml(CHECK_META[mod].offText)}，检查情况无需填写；如确实要记录，请打开上方开关。</div>`;
   return entryShell(mod, e, i, swRow + body);
 }
 function renderCheckEntries(mod) {
@@ -3458,15 +3700,23 @@ const PosterPhotoState = {
   // 记住一次尺寸后，重渲染第一帧就能算对。
   dims: new Map(),
 
+  // dims 必须是 Map；若被误赋成普通对象（旧导入逻辑的 bug），这里自动纠正，避免海报渲染报错
+  _dims() {
+    if (!this.dims || typeof this.dims.get !== 'function') this.dims = new Map();
+    return this.dims;
+  },
+
   remember(src, w, h) {
     if (!src || !w || !h) return;
-    if (this.dims.size > 400) this.dims.clear();
-    this.dims.set(src, { w, h });
+    const dims = this._dims();
+    if (dims.size > 400) dims.clear();
+    dims.set(src, { w, h });
   },
 
   // 预解码：新上传的照片尽早把尺寸记进缓存
   probe(src) {
-    if (!src || this.dims.has(src)) return;
+    const dims = this._dims();
+    if (!src || dims.has(src)) return;
     try {
       const im = new Image();
       im.onload = () => this.remember(src, im.naturalWidth, im.naturalHeight);
@@ -3506,7 +3756,7 @@ const PosterPhotoState = {
     if (nw && nh) {
       this.remember(src, nw, nh);            // 解码好了，记下尺寸供下次重渲染用
     } else {
-      const cached = this.dims.get(src);
+      const cached = this._dims().get(src);
       if (cached) {
         nw = cached.w; nh = cached.h;        // 用缓存尺寸，首帧就是最终效果，不再跳
       } else {
@@ -3615,13 +3865,15 @@ function buildCheckDetailHtml(S) {
       out.push(buildCheckItemCard(m.label,
         ['检查项', '合格项目', '不合格项目及情况'], ['30%', '34%', '36%'], rows, cardNo()));
     }
-    // 文化检查白卡（v1.17 独立模块）
+    // 文化检查白卡（v1.17 独立模块）：只在第一轮（一线人员核查）后插一次，否则按模块循环会重复出 3 张
     const culCards = [];
-    cultureEntriesFilled(S).forEach(e => {
-      const ps = entryProjects(e);
-      (ps.length ? ps : ['—']).forEach(p => culCards.push({ proj: p, e }));
-    });
-    if (culCards.length) {
+    if (m.mod === 'frontline') {
+      cultureEntriesFilled(S).forEach(e => {
+        const ps = entryProjects(e);
+        (ps.length ? ps : ['—']).forEach(p => culCards.push({ proj: p, e }));
+      });
+    }
+    if (m.mod === 'frontline' && culCards.length) {
       const culDefs = [
         { label: '抖音、视频号是否均已关注', ok: e => e.culFollowed !== false,
           reason: e => { const f = String(e.culFollowers || '').trim(); return '未关注' + (f ? '（' + f + '）' : ''); } },
@@ -5050,14 +5302,14 @@ const POSTER_EXPORT_CSS = `
   .p2-sec-h .txt{font-size:19px;font-weight:800;letter-spacing:2px;}
   .p2-sec-h .txt.red{color:#EF4444;}
   .p2-sec-h .txt.blue{color:#007FFF;}
-  .p2-sec-h.chk-sec .arrow.p{border-left-color:#0E9F9A;}
-  .p2-sec-h.chk-sec .txt.blue{color:#0E9F9A;}
+  .p2-sec-h.chk-sec .arrow.p{border-left-color:#007FFF;}
+  .p2-sec-h.chk-sec .txt.blue{color:#007FFF;}
   .p2-chk{margin-bottom:16px;}
-  .p2-chk-h{font-size:17px;font-weight:700;color:#0E9F9A;letter-spacing:.5px;margin:14px 0 8px;display:flex;align-items:center;}
+  .p2-chk-h{font-size:17px;font-weight:700;color:#007FFF;letter-spacing:.5px;margin:14px 0 8px;display:flex;align-items:center;}
   .p2-chk-h .no{margin-right:6px;}
   .p2-chk-card{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.07);}
   table.p2-chk-t{width:100%;border-collapse:collapse;font-size:13.5px;}
-  table.p2-chk-t th{background:#0E9F9A;color:#fff;padding:8px 8px;font-weight:700;text-align:center;}
+  table.p2-chk-t th{background:#007FFF;color:#fff;padding:8px 8px;font-weight:700;text-align:center;}
   table.p2-chk-t td{border-bottom:1px solid #E8EEF2;padding:7px 8px;color:#2C3E50;line-height:1.5;text-align:center;}
   table.p2-chk-t tr:last-child td{border-bottom:0;}
   .p2-chk-t .bad{color:#dc2626;font-weight:700;}
@@ -5278,33 +5530,87 @@ function planDateCheck() {
   return { missing, started, dated: started - missing.length, total: items.length };
 }
 function showPlanDateModal(chk) { showExportBlockModal([], chk); }
-// 必填口径：一线人员核查 / 休息室检查各至少一张卡选了「所属项目」；
-// 宿舍检查改为非必填：「有没有宿舍」是整体状态，没填就不拦截导出
-// 开关选「有/无」都算填过该项目的卡，不能靠选「无」跳过整个模块
+// 必填口径：开关选「有」才是必填，选「无」不算必填、不拦导出（休息室 / 宿舍同一规则）。
+// 一线人员核查没有开关（恒开），保持老口径：至少一张卡选了「所属项目」。
+// 休息室 / 宿舍：只有存在「有休息室 / 有宿舍」的卡时，才要求至少一张这样的卡选了所属项目；
+// 全选「无」或根本没建卡，都不拦。
 function checkModsGaps() {
-  const labels = { frontline: '一线人员核查', rest: '休息室检查' };
-  return ['frontline', 'rest']
-    .filter(mod => !((State[mod] && State[mod].entries) || []).some(e => e && (entryProjects(e).length || (mod === 'frontline' && (e.culFollowed === false || e.culWeeklyOk === false)))))
-    .map(mod => ({ mod: mod, label: labels[mod] }));
+  const labels = { frontline: '一线人员核查', rest: '休息室检查', dorm: '宿舍检查' };
+  const gaps = [];
+  const fl = ((State.frontline && State.frontline.entries) || []);
+  if (!fl.some(e => e && (entryProjects(e).length || e.culFollowed === false || e.culWeeklyOk === false))) {
+    gaps.push({ mod: 'frontline', label: labels.frontline });
+  }
+  ['rest', 'dorm'].forEach(mod => {
+    const list = ((State[mod] && State[mod].entries) || []);
+    const onCards = list.filter(e => e && checkEntryOn(e, mod));
+    if (onCards.length && !onCards.some(e => entryProjects(e).length)) {
+      gaps.push({ mod: mod, label: labels[mod], onSwitch: true });
+    }
+  });
+  return gaps;
 }
-function showExportBlockModal(gaps, planChk) {
+// 血压：只要这条记录填了数（应测 / 实测 / 异常明细 / 未测明细），「所属项目」必填。
+// 没项目的话，报告工具的「风险汇总-血压预警」只能把一次走场的全部项目拼到一个人身上，数据就错了。
+function bpProjectGaps() {
+  const rows = (State.bp && Array.isArray(State.bp.entries)) ? State.bp.entries : [];
+  const out = [];
+  rows.forEach((e, i) => {
+    if (!e) return;
+    const filled = +e.expect > 0 || +e.actual > 0 || bpEntryRows(e).length || bpEntryUnmeasured(e).length;
+    if (filled && !entryProjects(e).length) out.push(i);
+  });
+  return out;
+}
+/* 文化检查 / 风险点：填了内容却没选「所属项目」，导出包（record.json 与走场包汇总.xlsx）里
+   这两块的项目列就会是空的，报告工具也没法按项目归集，所以导出前先拦住 */
+function cultureRiskProjectGaps() {
+  const cul = ((State.culture && State.culture.entries) || [])
+    .filter(e => cultureCardFilled(e) && !entryProjects(e).length).length;
+  const risk = (State.risk.items || [])
+    .filter(it => it && (it.topic || it.content || (it.photos || []).length) && !entryProjects(it).length).length;
+  return { cul: cul, risk: risk };
+}
+function showExportBlockModal(gaps, planChk, bpGaps, crGaps) {
   const mask = document.getElementById('planDateModal');
   const leadEl = document.querySelector('#planDateModal .pdm-lead');
   const msg = document.getElementById('planDateMsg');
   if (!mask || !msg) return;
   const lines = [];
-  (gaps || []).forEach(g => lines.push('「' + g.label + '」还没有填写任何项目的检查情况，请至少给一张项目卡选择所属项目后再导出。'));
+  (gaps || []).forEach(g => {
+    if (g.onSwitch) {
+      lines.push('「' + g.label + '」有卡片选了「有' + (g.mod === 'dorm' ? '宿舍' : '休息室') + '」，但都没有选择所属项目，请选择后再导出（否则不知道检查的是哪个项目）。');
+    } else {
+      lines.push('「' + g.label + '」还没有填写任何项目的检查情况，请至少给一张项目卡选择所属项目后再导出。');
+    }
+  });
+  if (bpGaps && bpGaps.length) {
+    lines.push('「血压测量」有 ' + bpGaps.length + ' 条记录填了应测/实测数据，但没选「所属项目」，请补充后再导出（否则风险汇总里没法按项目归集）。');
+  }
+  if (crGaps && crGaps.cul) {
+    lines.push('「文化检查」有 ' + crGaps.cul + ' 条记录填了检查情况，但没选「所属项目」，导出的包里这条会没有项目，请补充后再导出。');
+  }
+  if (crGaps && crGaps.risk) {
+    lines.push('「风险点」有 ' + crGaps.risk + ' 条记录没选「所属项目」，导出的「风险点汇总」里项目列会是空的，请补充后再导出。');
+  }
   if (planChk) {
     lines.push(planChk.missing.length
       ? '「次月走场计划」已打开，有 ' + planChk.missing.length + ' 条计划已选「调度中心」但没填「走场时间」。'
       : '「次月走场计划」已打开，但还没有填写任何「走场时间」。');
   }
   msg.textContent = lines.join('\n');
-  if (leadEl) leadEl.textContent = (gaps && gaps.length && planChk)
-    ? '需补充检查情况与走场计划走场时间'
-    : (gaps && gaps.length) ? '需填写模块项目检查情况' : '需补充走场计划走场时间';
+  if (leadEl) {
+    const bits = [];
+    if (gaps && gaps.length) bits.push('模块项目检查情况');
+    if (bpGaps && bpGaps.length) bits.push('血压记录所属项目');
+    if (crGaps && (crGaps.cul || crGaps.risk)) bits.push('文化检查/风险点所属项目');
+    if (planChk) bits.push('走场计划走场时间');
+    leadEl.textContent = '需补充' + (bits.join('、') || '导出信息');
+  }
   mask.dataset.missing = planChk ? planChk.missing.join(',') : '';
   mask.dataset.mods = (gaps || []).map(g => g.mod).join(',');
+  mask.dataset.bp = (bpGaps || []).join(',');
+  mask.dataset.cr = crGaps ? ((crGaps.cul ? 'culture' : '') + (crGaps.risk ? ',risk' : '')) : '';
   mask.classList.add('show');
 }
 function closePlanDateModal() {
@@ -5316,6 +5622,8 @@ function focusPlanMissingDates() {
   const mods = (mask && mask.dataset.mods ? mask.dataset.mods : '').split(',').filter(Boolean);
   const idx = (mask && mask.dataset.missing ? mask.dataset.missing.split(',') : [])
     .filter(s => s !== '').map(Number);
+  const bpIdx = (mask && mask.dataset.bp ? mask.dataset.bp.split(',') : [])
+    .filter(s => s !== '').map(Number);
   closePlanDateModal();
   document.querySelectorAll('.plan-need-date').forEach(el => el.classList.remove('plan-need-date'));
   // 缺检查模块：跳到第一张缺的模块卡并高亮
@@ -5326,8 +5634,54 @@ function focusPlanMissingDates() {
       card.classList.add('plan-need-date');
     }
   }
+  // 缺血压项目：跳到血压预警卡，逐条高亮没选项目的那几张
+  if (bpIdx.length) {
+    const card = document.querySelector('.card[data-card="risk"]');
+    if (card) {
+      try { if (card.scrollIntoView) card.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+    }
+    const rows = (State.bp && State.bp.entries) || [];
+    bpIdx.forEach(i => {
+      const e = rows[i];
+      if (!e || !e.id) return;
+      const item = document.querySelector('#bpEntries .entry-item[data-eid="' + e.id + '"]');
+      if (!item) return;
+      item.classList.add('plan-need-date');
+      const chips = item.querySelector('.proj-chips');
+      if (chips) chips.classList.add('plan-need-date');
+      if (!mods.length) {
+        try { if (item.scrollIntoView) item.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (err) {}
+      }
+    });
+  }
+  // 缺文化检查 / 风险点的所属项目：滚到对应卡片，并高亮没选项目的条目
+  const crs = (mask && mask.dataset.cr ? mask.dataset.cr : '').split(',').filter(Boolean);
+  if (crs.length) {
+    crs.forEach(mod => {
+      const card = document.querySelector('.card[data-card="' + mod + '"]');
+      if (card) {
+        try { if (card.scrollIntoView) card.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+        card.classList.add('plan-need-date');
+      }
+      const box = document.getElementById(mod === 'culture' ? 'cultureEntries' : 'riskList');
+      if (box) {
+        (mod === 'culture' ? (State.culture.entries || []) : (State.risk.items || [])).forEach((e, i) => {
+          const filled = mod === 'culture'
+            ? cultureCardFilled(e)
+            : !!(e && (e.topic || e.content || (e.photos || []).length));
+          if (!filled || entryProjects(e).length) return;
+          const items = box.querySelectorAll(mod === 'culture' ? '.entry-item' : '.riskitem');
+          const el = items[i];
+          if (!el) return;
+          el.classList.add('plan-need-date');
+          const chips = el.querySelector('.proj-chips');
+          if (chips) chips.classList.add('plan-need-date');
+        });
+      }
+    });
+  }
   // 缺走场时间：展开计划卡并逐行高亮
-  if (idx.length || !mods.length) {
+  if (idx.length) {
     const card = document.querySelector('.card[data-card="plan"]');
     if (card) {
       const body = document.getElementById('planBody');
@@ -5355,15 +5709,18 @@ async function exportZip() {
     if (walkers.length === 0) { toast('⚠️ 请至少填写一位走场人'); return; }
     if (!State.scheduleCenter) { toast('⚠️ 请填写覆盖调度中心'); return; }
 
-    // 1.1 三检查模块必填：一线人员核查/休息室检查/宿舍检查各至少一张卡选了所属项目
-    // 1.2 次月走场计划：开关打开后「走场时间」必填；两类缺口合并一次弹窗拦截，不生成走场包
+    // 1.1 三检查模块必填：一线人员核查/休息室检查各至少一张卡选了所属项目
+    // 1.1b 血压：填了应测/实测数据的记录必须选「所属项目」
+    // 1.2 次月走场计划：开关打开后「走场时间」必填；三类缺口合并一次弹窗拦截，不生成走场包
     const chkGaps = checkModsGaps();
+    const bpGaps = bpProjectGaps();
+    const crGaps = cultureRiskProjectGaps();
     let planChk = null;
     if (State.plan && State.plan.enabled) {
       const pdc = planDateCheck();
       if (pdc.missing.length || pdc.dated === 0) planChk = pdc;
     }
-    if (chkGaps.length || planChk) { showExportBlockModal(chkGaps, planChk); return; }
+    if (chkGaps.length || bpGaps.length || planChk || crGaps.cul || crGaps.risk) { showExportBlockModal(chkGaps, planChk, bpGaps, crGaps); return; }
 
     // 项目总表 = 基础信息已选 + 各模块条目里填过的（去重）
     const allProjects = State.projects.slice();
@@ -5371,6 +5728,14 @@ async function exportZip() {
       (list || []).forEach(e => {
         entryProjects(e).forEach(p => { if (p && !allProjects.includes(p)) allProjects.push(p); });
       });
+    });
+    // 文化检查 / 风险点里出现过的项目也要并进项目总表，否则报告工具按项目汇总时会漏这几个项目
+    cultureItemsFromEntries(State).forEach(it => {
+      const p = String(it.project || '').trim();
+      if (p && !allProjects.includes(p)) allProjects.push(p);
+    });
+    (State.risk.items || []).forEach(it => {
+      entryProjects(it).forEach(p => { if (p && !allProjects.includes(p)) allProjects.push(p); });
     });
 
     // 2. 准备 record.json
@@ -5411,7 +5776,7 @@ async function exportZip() {
         items: State.risk.items
           .filter(it => it && (it.topic || it.content || (it.photos || []).length))
           .map(it => ({
-            project: it.project || '',
+            project: entryProjects(it).join('、') || it.project || '',
             topic: it.topic || '',
             content: it.content || '',
             photoCount: (it.photos || []).length
@@ -5447,7 +5812,7 @@ async function exportZip() {
               totalManual: +e.actual > 0,
               expectManual: +e.expect > 0,
               unmeasured: um.map(r => ({ name: String(r.name || '').trim(), reason: String(r.reason || '').trim() })),
-              leave: um.filter(r => /请假|休假/.test(String(r.reason || ''))).length + (+e.leave || 0),
+              leave: Math.min(um.length, um.filter(r => /请假|休假/.test(String(r.reason || ''))).length + (+e.leave || 0)),
               details: (e.details || [])
                 .filter(r => r.name || r.systolic || r.diastolic)
                 .map(r => ({
@@ -5542,7 +5907,7 @@ async function exportZip() {
     State.risk.items
       .filter(it => it && (it.topic || it.content || (it.photos || []).length))
       .forEach(it => {
-        riskRows.push([State.baseDate, walkers.join('、'), String(riskNo++).padStart(2, '0'), it.project || '', it.topic || '', it.content || '', (it.photos || []).length]);
+        riskRows.push([State.baseDate, walkers.join('、'), String(riskNo++).padStart(2, '0'), entryProjects(it).join('、') || it.project || '', it.topic || '', it.content || '', (it.photos || []).length]);
       });
     if (riskRows.length === 1) riskRows.push([State.baseDate, walkers.join('、'), '', '', '无', '本次未记录手填风险点', 0]);
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(riskRows), '风险点汇总');
@@ -5569,7 +5934,7 @@ async function exportZip() {
       bpStatByProj[k].actual += (+e.actual > 0) ? +e.actual
         : ((+e.expect > 0) ? Math.max(0, +e.expect - um.length) : bpEntryRows(e).length);
       bpStatByProj[k].um += um.length;
-      bpStatByProj[k].leave += um.filter(r => /请假|休假/.test(String(r.reason || ''))).length + (+e.leave || 0);
+      bpStatByProj[k].leave += Math.min(um.length, um.filter(r => /请假|休假/.test(String(r.reason || ''))).length + (+e.leave || 0));
       const nt = String(e.note || '').replace(/\s*\n+\s*/g, ' ').trim();
     });
     bpDetailRows.forEach((r, i) => {
@@ -5748,6 +6113,17 @@ async function exportZip() {
 function bindEvents() {
   // 顶部按钮
   document.getElementById('btnSaveDraft').addEventListener('click', () => saveDraft());
+  // 导入走场包：整体覆盖草稿 + 恢复照片
+  const btnPack = document.getElementById('btnImportPack');
+  const packInput = document.getElementById('packFileInput');
+  if (btnPack && packInput) {
+    btnPack.addEventListener('click', () => packInput.click());
+    packInput.addEventListener('change', e => {
+      const f = e.target.files && e.target.files[0];
+      if (f) importWalkPack(f);
+      e.target.value = '';
+    });
+  }
   // 载入草稿：先弹选择框（本机存档 / 草稿文件），不再直接读本机存档
   document.getElementById('btnLoadDraft').addEventListener('click', showDraftModal);
   const dmMask = document.getElementById('draftModal');
@@ -5877,9 +6253,10 @@ function bindEvents() {
   document.getElementById('btnExportJpg').addEventListener('click', exportJpg);
 
   // 血压预警（按项目分组，一个项目一条）
+  // 项目一律留空：不复制上一条的项目，避免复制新增人员时忘记改项目、把人挂到错误项目上。
+  // 导出时仍由 bpProjectGaps() 拦截未选项目并提示，由用户逐条自己选。
   document.getElementById('btnBPAdd').addEventListener('click', () => {
-    const last = State.bp.entries[State.bp.entries.length - 1];
-    State.bp.entries.push(blankBpEntry(last && last.project ? last.project : ''));
+    State.bp.entries.push(blankBpEntry());
     syncModuleAggregates();
     renderBPTable();
     renderPoster();
