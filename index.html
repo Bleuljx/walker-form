@@ -1944,6 +1944,10 @@ function normalizeState() {
     if (+e.leave > 0 && !e.unmeasured.length) {
       e.unmeasured = Array.from({ length: +e.leave }, () => ({ name: '', reason: '请假' }));
       e.leave = '';
+    } else if (e.unmeasured.length && e.leave !== '') {
+      // 已有逐条明细时，请假人数完全由明细原因决定，旧 leave 数字不再保留
+      // （否则「夜班」等非请假原因会被多出来的 leave 挤掉，见到「未测4人(请假4人)」）
+      e.leave = '';
     }
     e.unmeasured.forEach(r => {
       if (!r || typeof r !== 'object') return;
@@ -2421,12 +2425,15 @@ function recordToState(rec, photos) {
 
   // 血压：items → bp.entries（项目原样保留——用户选了「保留包里的项目」）
   ((rec.bp && rec.bp.items) || []).forEach(it => {
+    const umRows = (it.unmeasured || []).map(r => ({ name: String(r.name || ''), reason: String(r.reason || '') }));
     const e = {
       id: uidLocal(),
       expect: (it.expect === 0 || it.expect) ? +it.expect : '',
       actual: (it.actual === 0 || it.actual) ? +it.actual : '',
-      leave: +it.leave || '',
-      unmeasured: (it.unmeasured || []).map(r => ({ name: String(r.name || ''), reason: String(r.reason || '') })),
+      // 明细已逐条写明未测原因，就别再把包里的 leave 汇总数字带进来，
+      // 否则请假会按「明细行数 + 旧 leave」重复累加，把「夜班」等人算成请假。
+      leave: umRows.length ? '' : (+it.leave || ''),
+      unmeasured: umRows,
       details: (it.details || []).map(r => ({ name: String(r.name || ''), systolic: r.systolic == null ? '' : r.systolic, diastolic: r.diastolic == null ? '' : r.diastolic })),
       photos: [],
     };
@@ -3280,12 +3287,18 @@ function bpActualCount() {
 function bpUnmeasuredCount() {
   return (State.bp.entries || []).reduce((a, e) => a + bpEntryUnmeasured(e).length, 0);
 }
-// 请假人数：原因为「请假」的明细行 + 旧版手填数字（老草稿兼容）
+// 单条血压卡的请假人数：
+// 有未测明细行时，只按明细里原因为「请假/休假」的行数算——明细已逐条写明原因，
+// 旧字段 e.leave（手填请假数）只是老草稿兜底，绝不能再叠加，否则「夜班」等非请假原因
+// 会被多出来的 leave 数字挤掉（例：3 条请假明细 + 旧 leave=3 → 算成 6 → 把第 4 人夜班算成请假）。
+function bpEntryLeaveCount(e) {
+  const rows = bpEntryUnmeasured(e);
+  if (rows.length) return rows.filter(r => /请假|休假/.test(String(r.reason || ''))).length;
+  return +((e || {}).leave) || 0;
+}
+// 全局请假人数：逐条汇总，口径与导出 record.json / 汇总 xlsx 完全一致
 function bpLeaveCount() {
-  const byRows = (State.bp.entries || []).reduce((a, e) =>
-    a + bpEntryUnmeasured(e).filter(r => /请假|休假/.test(String(r.reason || ''))).length, 0);
-  const legacy = (State.bp.entries || []).reduce((a, e) => a + (+((e || {}).leave) || 0), 0);
-  return byRows + legacy;
+  return (State.bp.entries || []).reduce((a, e) => a + bpEntryLeaveCount(e), 0);
 }
 // 未测人数拆分：请假（原因含「请假/休假」+ 老草稿的手填数字）/ 其他原因
 function bpLeaveSplit() {
@@ -4099,6 +4112,8 @@ function buildPosterHtml() {
 
   // ---------- 风险汇总：血压预警（固定分区，照报告工具风险汇总样式） ----------
   const bpNo = String(riskItems.length + 1).padStart(2, '0');
+  // 未测人员独立成条，排在血压预警之后，编号顺延；两者分开渲染
+  const umNo = String(riskItems.length + 1 + (bpAbn > 0 ? 1 : 0)).padStart(2, '0');
   const bpLv3 = bpAbnRows.filter(r => classifyBP(r.systolic, r.diastolic) === '三级预警').length;
   let bpInner;
   if (bpAbn > 0) {
@@ -4137,39 +4152,36 @@ function buildPosterHtml() {
     // 血压全部正常：不再输出「均未触发预警」这一条，整个条目在渲染时跳过
     bpInner = '';
   }
-  // 血压未测人员明细：一人一行（调度中心 / 项目 / 姓名 / 未测原因）
+  // 血压未测人员明细：独立成条，样式与文化检查白卡一致（蓝色序号标题 + 深蓝表头白卡），与血压预警分开
   const umList = (S.bp.unmeasured || []).filter(r =>
     String(r.name || '').trim() || String(r.reason || '').trim());
   const umBlock = umList.length ? `
-      <div class="p2-um">
-        <div class="p2-um-h">血压未测人员明细<span>（调度中心需进行测量并反馈数据）</span></div>
-        <table class="p2-bp p2-bp-um">
-          <colgroup>
-            <col style="width:26%" /><col style="width:28%" /><col style="width:16%" /><col style="width:30%" />
-          </colgroup>
-          <thead>
-            <tr><th>调度中心</th><th>项目</th><th>姓名</th><th>未测原因</th></tr>
-          </thead>
-          <tbody>
-            ${umList.map(r => `<tr>
-              <td>${escapeHtml(center || '—')}</td>
-              <td>${escapeHtml(r.project || projText || '—')}</td>
-              <td>${escapeHtml(trunc(r.name, 12) || '—')}</td>
-              <td>${escapeHtml(trunc(r.reason, 30) || '—')}</td>
-            </tr>`).join('')}
-          </tbody>
-        </table>
+      <div class="p2-chk">
+        <div class="p2-chk-h"><span class="no">${umNo}</span>血压未测人员明细<span style="font-size:13px;font-weight:400;color:#C00000;margin-left:6px;">（调度中心需进行测量并反馈数据）</span></div>
+        <div class="p2-chk-card">
+          <table class="p2-chk-t">
+            <colgroup>
+              <col style="width:26%" /><col style="width:28%" /><col style="width:16%" /><col style="width:30%" />
+            </colgroup>
+            <thead>
+              <tr><th>调度中心</th><th>项目</th><th>姓名</th><th>未测原因</th></tr>
+            </thead>
+            <tbody>
+              ${umList.map(r => `<tr>
+                <td>${escapeHtml(center || '—')}</td>
+                <td>${escapeHtml(r.project || projText || '—')}</td>
+                <td>${escapeHtml(trunc(r.name, 12) || '—')}</td>
+                <td>${escapeHtml(trunc(r.reason, 30) || '—')}</td>
+              </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
       </div>` : '';
 
-  // 血压条目：有异常 → 「序号 血压预警」+ 人数 + 9 列表格；只有未测人员 → 「血压未测人员」+ 未测表；
-  // 异常和未测都没有（全都正常）→ 整条不渲染
-  const bpTitle = bpAbn > 0
-    ? `<div class="rt"><span class="no">${bpNo}</span>血压预警<span class="pj">共 ${bpAbn} 人${bpLv3 ? ' · 三级 ' + bpLv3 + ' 人' : ''}</span></div>`
-    : `<div class="rt"><span class="no">${bpNo}</span>血压未测人员</div>`;
-  // 风险点标题与血压预警标题都放在灰底上，只有表格数据用白色圆角卡片托底
-  const bpBlock = (bpAbn > 0 || umList.length) ? `
-    <div class="p2-risk">${bpTitle}</div>
-    ${(bpInner || umBlock) ? `<div class="p2-chk-card">${bpInner ? `<div class="rc-tb">${bpInner}</div>` : ''}${umBlock}</div>` : ''}` : '';
+  // 血压预警：有异常才渲染（红色表头）；未测人员已独立成一条，不再挂在预警下面
+  const bpBlock = bpAbn > 0 ? `
+    <div class="p2-risk"><div class="rt"><span class="no">${bpNo}</span>血压预警<span class="pj">共 ${bpAbn} 人${bpLv3 ? ' · 三级 ' + bpLv3 + ' 人' : ''}</span></div></div>
+    <div class="p2-chk-card"><div class="rc-tb">${bpInner}</div></div>` : '';
 
   // ---------- 照片反馈（按模块汇总，带来源小标签） ----------
   const FEED = [
@@ -4217,9 +4229,9 @@ function buildPosterHtml() {
       ${buildCheckDetailHtml(S)}
     </div>
 
-    ${(riskHtml || bpBlock) ? `<div class="p2-sec">
+    ${(riskHtml || bpBlock || umBlock) ? `<div class="p2-sec">
       <div class="p2-sec-h"><span class="arrow"></span><span class="txt red">风险汇总</span></div>
-      ${riskHtml}${bpBlock}
+      ${riskHtml}${bpBlock}${umBlock}
     </div>` : ''}
 
     <div class="p2-sec">
@@ -5812,7 +5824,7 @@ async function exportZip() {
               totalManual: +e.actual > 0,
               expectManual: +e.expect > 0,
               unmeasured: um.map(r => ({ name: String(r.name || '').trim(), reason: String(r.reason || '').trim() })),
-              leave: Math.min(um.length, um.filter(r => /请假|休假/.test(String(r.reason || ''))).length + (+e.leave || 0)),
+              leave: bpEntryLeaveCount(e),
               details: (e.details || [])
                 .filter(r => r.name || r.systolic || r.diastolic)
                 .map(r => ({
@@ -5934,7 +5946,7 @@ async function exportZip() {
       bpStatByProj[k].actual += (+e.actual > 0) ? +e.actual
         : ((+e.expect > 0) ? Math.max(0, +e.expect - um.length) : bpEntryRows(e).length);
       bpStatByProj[k].um += um.length;
-      bpStatByProj[k].leave += Math.min(um.length, um.filter(r => /请假|休假/.test(String(r.reason || ''))).length + (+e.leave || 0));
+      bpStatByProj[k].leave += bpEntryLeaveCount(e);
       const nt = String(e.note || '').replace(/\s*\n+\s*/g, ' ').trim();
     });
     bpDetailRows.forEach((r, i) => {
