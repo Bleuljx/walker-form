@@ -5583,7 +5583,17 @@ function cultureRiskProjectGaps() {
     .filter(it => it && (it.topic || it.content || (it.photos || []).length) && !entryProjects(it).length).length;
   return { cul: cul, risk: risk };
 }
-function showExportBlockModal(gaps, planChk, bpGaps, crGaps) {
+/* 培训：填了培训内容，参训人数必填（0 或空都视为未填，避免汇总里人数缺失） */
+function trainCountGaps() {
+  const rows = (State.train && Array.isArray(State.train.entries)) ? State.train.entries : [];
+  const out = [];
+  rows.forEach((e, i) => {
+    if (!e) return;
+    if (String(e.content || '').trim() && !(+e.count > 0)) out.push(i);
+  });
+  return out;
+}
+function showExportBlockModal(gaps, planChk, bpGaps, crGaps, trainGaps) {
   const mask = document.getElementById('planDateModal');
   const leadEl = document.querySelector('#planDateModal .pdm-lead');
   const msg = document.getElementById('planDateMsg');
@@ -5605,6 +5615,9 @@ function showExportBlockModal(gaps, planChk, bpGaps, crGaps) {
   if (crGaps && crGaps.risk) {
     lines.push('「风险点」有 ' + crGaps.risk + ' 条记录没选「所属项目」，导出的「风险点汇总」里项目列会是空的，请补充后再导出。');
   }
+  if (trainGaps && trainGaps.length) {
+    lines.push('「培训」有 ' + trainGaps.length + ' 条填了培训内容但没填「参训人数」，请补充后再导出。');
+  }
   if (planChk) {
     lines.push(planChk.missing.length
       ? '「次月走场计划」已打开，有 ' + planChk.missing.length + ' 条计划已选「调度中心」但没填「走场时间」。'
@@ -5616,6 +5629,7 @@ function showExportBlockModal(gaps, planChk, bpGaps, crGaps) {
     if (gaps && gaps.length) bits.push('模块项目检查情况');
     if (bpGaps && bpGaps.length) bits.push('血压记录所属项目');
     if (crGaps && (crGaps.cul || crGaps.risk)) bits.push('文化检查/风险点所属项目');
+    if (trainGaps && trainGaps.length) bits.push('培训参训人数');
     if (planChk) bits.push('走场计划走场时间');
     leadEl.textContent = '需补充' + (bits.join('、') || '导出信息');
   }
@@ -5623,6 +5637,7 @@ function showExportBlockModal(gaps, planChk, bpGaps, crGaps) {
   mask.dataset.mods = (gaps || []).map(g => g.mod).join(',');
   mask.dataset.bp = (bpGaps || []).join(',');
   mask.dataset.cr = crGaps ? ((crGaps.cul ? 'culture' : '') + (crGaps.risk ? ',risk' : '')) : '';
+  mask.dataset.train = (trainGaps || []).join(',');
   mask.classList.add('show');
 }
 function closePlanDateModal() {
@@ -5692,6 +5707,23 @@ function focusPlanMissingDates() {
       }
     });
   }
+  // 缺培训参训人数：跳到培训卡，高亮缺人数的条目
+  const trainIdx = (mask && mask.dataset.train ? mask.dataset.train.split(',') : [])
+    .filter(s => s !== '').map(Number);
+  if (trainIdx.length) {
+    const card = document.querySelector('.card[data-card="training"]') || document.querySelector('.card[data-card="train"]');
+    if (card) {
+      try { if (card.scrollIntoView) card.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+      card.classList.add('plan-need-date');
+    }
+    const rows = (State.train && State.train.entries) || [];
+    trainIdx.forEach(i => {
+      const e = rows[i];
+      if (!e || !e.id) return;
+      const item = document.querySelector('#trainEntries .entry-item[data-eid="' + e.id + '"]');
+      if (item) item.classList.add('plan-need-date');
+    });
+  }
   // 缺走场时间：展开计划卡并逐行高亮
   if (idx.length) {
     const card = document.querySelector('.card[data-card="plan"]');
@@ -5727,12 +5759,13 @@ async function exportZip() {
     const chkGaps = checkModsGaps();
     const bpGaps = bpProjectGaps();
     const crGaps = cultureRiskProjectGaps();
+    const trainGaps = trainCountGaps();
     let planChk = null;
     if (State.plan && State.plan.enabled) {
       const pdc = planDateCheck();
       if (pdc.missing.length || pdc.dated === 0) planChk = pdc;
     }
-    if (chkGaps.length || bpGaps.length || planChk || crGaps.cul || crGaps.risk) { showExportBlockModal(chkGaps, planChk, bpGaps, crGaps); return; }
+    if (chkGaps.length || bpGaps.length || planChk || crGaps.cul || crGaps.risk || trainGaps.length) { showExportBlockModal(chkGaps, planChk, bpGaps, crGaps, trainGaps); return; }
 
     // 项目总表 = 基础信息已选 + 各模块条目里填过的（去重）
     const allProjects = State.projects.slice();
