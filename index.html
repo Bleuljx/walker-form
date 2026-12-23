@@ -4053,6 +4053,26 @@ function buildPosterHtml() {
     modRows.push({ k: '血压', v });
   }
 
+  // 员工活动（开关打开且填过内容才显示）：覆盖项目 / 开展次数 / 覆盖人数 + 主题与综述
+  if (S.act.enabled) {
+    const actRows = (S.act.entries || []).filter(e =>
+      e && ((e.theme || '').trim() || (e.summary || '').trim() || +e.coverCount > 0 || (e.photos || []).length));
+    if (actRows.length) {
+      const cover = actRows.reduce((a, e) => a + (+e.coverCount || 0), 0);
+      const seg = actRows.map(e => {
+        const proj = entryProjects(e).join('、');
+        const theme = (e.theme || '').trim();
+        const body = (e.summary || '').trim();
+        const head = [proj, theme].filter(Boolean).join('·');
+        return head ? (body ? `${head}：${body}` : head) : body;
+      }).filter(Boolean);
+      let av = `${covPrefix(modProjN(actRows))}开展 <b>${actRows.length}</b> 次员工活动`;
+      if (cover) av += `，覆盖 <b>${cover}</b> 人`;
+      if (seg.length) av += `；${escapeHtml(seg.join('；'))}`;
+      modRows.push({ k: '员工活动', v: av });
+    }
+  }
+
   // 其他事项（开关打开且填过内容才显示）：每条都带项目名
   if (S.other.enabled) {
     const otherRows = (S.other.entries || []).filter(e =>
